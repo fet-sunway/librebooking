@@ -4,10 +4,11 @@
 
     <div id="profile-box" class="default-box card shadow col-12 col-sm-8 mx-auto">
 
+{*
         <form method="post" ajaxAction="{ProfileActions::Update}" id="form-profile" class="was-validated"
             action="{$smarty.server.SCRIPT_NAME}" role="form" data-bv-submitbuttons='button[type="submit"]'
             data-bv-onerror="enableButton" data-bv-onsuccess="enableButton" data-bv-live="enabled">
-
+*}
             <div class="card-body">
                 <h1 class="text-center border-bottom mb-2">{translate key=EditProfile}</h1>
 
@@ -158,7 +159,9 @@
                 </div>
             </div>
             {csrf_token}
+{*
         </form>
+*}
     </div>
     {setfocus key='FIRST_NAME'}
 
