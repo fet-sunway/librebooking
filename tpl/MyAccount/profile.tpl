@@ -150,12 +150,14 @@
                         </div>
                     {/foreach}
 
+{*
                     <div class="d-grid mt-3">
                         <button type="submit" class="update btn btn-primary btn-block" name="{Actions::SAVE}"
                             id="btnUpdate">
                             {translate key='Update'}
                         </button>
                     </div>
+*}
                 </div>
             </div>
             {csrf_token}
