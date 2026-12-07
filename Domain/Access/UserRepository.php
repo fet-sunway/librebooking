@@ -27,6 +27,15 @@ interface IUserRepository extends IUserViewRepository
     public function LoadByUsername($userName);
 
     /**
+     * Finds the user with this e-mail address. Unlike LoadByUsername(), a
+     * username that equals the address does not match.
+     *
+     * @param string $emailAddress
+     * @return User|null null when no user has this e-mail address
+     */
+    public function FindByEmail($emailAddress): ?User;
+
+    /**
      * @param User $user
      * @return void
      */
@@ -954,6 +963,8 @@ class UserItemView
     public $First;
     public $Last;
     public $Email;
+
+    public bool $IsApplicationAdmin = false;
     public $Phone;
     /**
      * @var Date

@@ -16,6 +16,27 @@ This file contains essential information for AI coding agents working on the Lib
 - **Main Branch**: `main`
 - **License**: GPL-3.0
 
+## Checks by Task
+
+Run `./ci/check` after making changes. It runs every linter, the static
+analysis and the unit tests, whatever has changed, and takes about a minute.
+A passing check prints one line; a failing check prints its output and the
+command to run it again on its own.
+
+While working on one area, the narrower commands below give faster feedback.
+
+| Change | Start with |
+| --- | --- |
+| PHP domain, page, or presenter logic | `composer phpunit -- --filter TestClassName` and `composer phpstan`. |
+| New or moved PSR-4 class | `composer dump-autoload --optimize --strict-psr` and `composer phpunit -- --testsuite src`. |
+| Smarty template | Run the feature's render or page tests. See [the availability results template test](tests/Pages/SearchAvailabilityResultsTemplateTest.php) for a render test example. |
+| JavaScript or CSS | `npm run lint:frontend`. For JavaScript behavior, also run `npm run test:js`. |
+| Configuration definitions | Regenerate the artifacts listed under [Configuration Changes](#configuration-changes), then run `composer config-dist:check` and `composer env-example:check`. |
+| Database queries or schema | `composer test:integration:db` against a [configured test database](#test-database-setup). The HTTP smoke suite is CI-only because it overwrites `config/config.php`. |
+
+Use `./ci/ci-phplint` for PHP syntax and `git diff --check` for whitespace.
+See [Local CI Validation](#local-ci-validation) for the broader checks before pushing.
+
 ## Repository Structure
 
 ```text
@@ -91,7 +112,8 @@ This file contains essential information for AI coding agents working on the Lib
    ```
 
 4. **Set up the database** (if needed):
-   - Use Phing tasks: `composer build` (requires MySQL credentials)
+   - Fresh database: run `database_schema/setup-database.sh`, or use the web
+     installer at `Web/install/`
    - Or manually run SQL scripts in `/database_schema/`
 
 ### Preflight Check
@@ -115,7 +137,9 @@ This script checks PHP version, required extensions, permissions, and optional d
 ./ci/ci-phplint
 ```
 
-This uses parallel processing to lint all PHP files (excluding vendor, tmp, node_modules).
+This command requires a Git checkout. It lints tracked PHP files and unignored
+new PHP files outside `tmp/` and `.tox/`. Set `PHP_LINT_JOBS` to override the
+number of parallel processes.
 
 **PHP-CS-Fixer** (PSR-12 compliance):
 
@@ -176,6 +200,10 @@ composer test:integration:db
 
 Configuration: `phpunit.xml.dist`
 
+A PHP warning, notice or deprecation raised during a test fails the run, even
+when every assertion passes. The output names the file and line. Fix the cause
+rather than suppressing it; a clean run ends with `OK (N tests, N assertions)`.
+
 Test suites available:
 
 - `all` - All tests except integration (default)
@@ -219,6 +247,10 @@ Individual commands are also available: `npm run lint:js`, `npm run lint:css`,
 `npm run lint:format`, `npm run fix:js`, `npm run fix:css`, and
 `npm run fix:format`.
 
+Frontend JavaScript unit tests use the built-in `node:test` runner and live in
+`tests/Web/*.cjs`. Run them with `npm run test:js`; they need no npm
+dependencies.
+
 ### Documentation
 
 Generate API documentation with PHPDocumentor:
@@ -258,8 +290,9 @@ Configuration: `build.xml`
 8. **Single quotes** for strings (unless interpolation is needed)
 9. **Short array syntax** - Use `[]` not `array()`
 10. **No magic numbers** - Use named constants, enums, or class constants instead of raw numeric literals. For example, use `CustomAttributeTypes::CHECKBOX` instead of `4`. Code reviews should flag any unexplained numeric literals as magic numbers
-11. **Named arguments** - Use named arguments for every function or method call you write or modify (e.g. `ReservationSeries::Create(userId: $userId, resource: $resource, ...)`)
+11. **Named arguments** - Use named arguments for every function or method call with two or more arguments that you write or modify (e.g. `ReservationSeries::Create(userId: $userId, resource: $resource, ...)`)
     - This covers new calls in new or existing code, and existing calls whose arguments you change
+    - A call with a single argument may stay positional (e.g. `$this->Get('FieldId')`); naming it is allowed but not required
     - Put one argument per line when the call no longer fits on one line
     - Leave existing calls you do not otherwise touch as they are; do not mass-convert unrelated calls
     - Keep a call positional when the callee requires it:
@@ -352,7 +385,8 @@ per-PR tooling changes are needed when adding files there.
 
 - Uses MySQL/MariaDB
 - Entity Relationship Diagram: `docs/source/ERD.svg`
-- Schema management via Phing tasks or manual SQL scripts
+- Schema management via the web installer (`Web/install/`) or manual SQL
+  scripts; Phing only packages releases
 - Migration scripts in `/database_schema/upgrades/`
 
 ## Git Workflow
@@ -399,6 +433,13 @@ Follow conventional commits format:
 
 - Header, body and footer lines max 72 characters (enforced by commitlint)
 - Use imperative, present tense ("change" not "changed")
+- Put back-ticks around literal code text, in the subject and the body:
+  identifiers (classes, methods, functions, variables, constants), config
+  keys, CSS classes, HTML attributes, literal values, file paths and shell
+  commands. For example, write `ShowOpenings()`, `role="status"` and
+  `tpl/globalheader.tpl`, not ShowOpenings(), role="status" or
+  tpl/globalheader.tpl. Do not put back-ticks around ordinary words or
+  around text quoted from the user interface; use double quotes for that
 - Reference GitHub issues in footer (e.g., `Closes: #123`)
 - Breaking changes: Start footer with `BREAKING CHANGE:`
 
@@ -454,6 +495,8 @@ Assisted-by: Claude:claude-sonnet-4-6
 2. **No merge commits**: PRs must not contain merge commits (use rebase)
 3. **Linear history**: Maintainers will use "Rebase and merge" or "Squash and merge"
 4. **PR title**: Follow commit message header format
+   - The back-tick rule for literal code text in commit messages also applies
+     to the PR title and description
 5. **Update docs**: If changing interfaces, update README.md and relevant docs
 6. **Tests required**: Add tests for new features/bug fixes when applicable
 7. **CI must pass**: All lint, analysis, and test checks must pass
@@ -490,21 +533,13 @@ The repository uses several CI workflows:
 Before pushing, validate your changes locally:
 
 ```bash
-# 1. Lint PHP syntax
-./ci/ci-phplint
-
-# 2. Check code style
-composer phpcsfixer:lint
-
-# 3. Run static analysis
-composer phpstan
-
-# 4. Run tests
-composer phpunit
-
-# 5. Preflight check
-composer preflight
+./ci/check
 ```
+
+`ci/check` runs a whitespace check, PHP lint, php-cs-fixer, PHPStan (both configurations),
+PHPUnit, the autoload and generated-config checks, twig-cs-fixer, the
+frontend linters and tests, markdownlint, shellcheck and shfmt. It does not
+run the integration tests, Psalm, doc8 or the commit message check.
 
 ## Common Tasks and Patterns
 
@@ -599,8 +634,12 @@ adding new Moment.js usage or ad hoc date parsing.
 
 1. Never modify `/database_schema/create-schema.sql` directly
 2. Create upgrade scripts in `/database_schema/upgrades/`
-3. Follow naming convention: `X.Y.Z.sql` (version number)
-4. Use Phing tasks to apply upgrades: `composer build` or phing targets
+3. Follow naming convention: one directory per schema version, `X.Y/`,
+   containing `schema.sql` and `data.sql`
+4. Apply upgrades to an existing database with the web installer
+   (`Web/install/`). There is no command-line upgrade; never run
+   `phing-tasks/UpgradeDbTask.php` against an installed database, because it
+   replays every upgrade script
 
 ### Configuration Changes
 
@@ -736,7 +775,13 @@ To run the database tests locally:
    CREATE USER 'lbtest'@'localhost' IDENTIFIED BY 'lbtest';
    CREATE USER 'lbtest'@'127.0.0.1' IDENTIFIED BY 'lbtest';
    GRANT ALL ON librebooking_test.* TO 'lbtest'@'localhost', 'lbtest'@'127.0.0.1';
+   GRANT ALL ON librebooking_install_test.* TO 'lbtest'@'localhost', 'lbtest'@'127.0.0.1';
    ```
+
+   The second database is used by the web installer tests
+   (`tests/Integration/Database/InstallerDatabaseTest.php`), which drop and
+   recreate it for every fresh install they run. Those tests are skipped
+   when the user has no rights on it.
 
 2. Set up the database and run the tests:
 
@@ -747,8 +792,9 @@ To run the database tests locally:
    ```
 
 Optional variables: `LB_TEST_DB_HOST` (default `127.0.0.1`),
-`LB_TEST_DB_NAME` (default `librebooking_test`) and `LB_TEST_DB_PORT`
-(default and only supported value `3306`).
+`LB_TEST_DB_NAME` (default `librebooking_test`), `LB_TEST_DB_PORT`
+(default and only supported value `3306`) and `LB_TEST_INSTALL_DB_NAME`
+(default `librebooking_install_test`; must also end in `_test`).
 
 ### Coverage
 
@@ -876,8 +922,7 @@ tox -e docs                         # Build Sphinx docs
 ./tools/phpdoc                      # Generate API docs
 
 # Database
-composer build -- baseline.db       # Create database
-composer build -- upgrade.db        # Apply upgrades
+./database_schema/setup-database.sh # Create a fresh database (erases existing)
 ```
 
 ## When to Ask for Help

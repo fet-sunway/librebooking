@@ -70,8 +70,6 @@ class es extends en_gb
         $strings['Monthly'] = 'Mensual';
         $strings['Yearly'] = 'Anual';
         $strings['RepeatPrompt'] = 'Repetir';
-        $strings['hours'] = 'horas';
-        $strings['days'] = 'días';
         $strings['weeks'] = 'semanas';
         $strings['months'] = 'meses';
         $strings['years'] = 'años';
@@ -155,7 +153,6 @@ class es extends en_gb
         $strings['ResourcePermissions'] = 'Permisos del recurso';
         $strings['Reservations'] = 'Reservas';
         $strings['Groups'] = 'Grupos';
-        $strings['Users'] = 'Usuarios';
         $strings['AllUsers'] = 'Todos los usuarios';
         $strings['AllGroups'] = 'Todos los grupos';
         $strings['AllSchedules'] = 'Todos los horarios';
@@ -306,6 +303,9 @@ class es extends en_gb
         $strings['AddUser'] = 'Agregar usuario';
         $strings['UserPermissionInfo'] = 'El acceso real a los recursos puede ser diferente dependiendo de los roles del usuario, permisos de grupo, o ajustes externos de permisos';
         $strings['DeleteUserWarning'] = 'Al borrar este usuario se eliminarán todas sus reservas actuales, futuras y pasadas.';
+        $strings['Impersonate'] = 'Ver como';
+        $strings['ImpersonationBannerText'] = 'Está viendo la aplicación como %s.';
+        $strings['SwitchBackToMyAccount'] = 'Volver a mi cuenta';
         $strings['AddAnnouncement'] = 'Agregar anuncio';
         $strings['Announcement'] = 'Anuncio';
         $strings['Priority'] = 'Prioridad';
@@ -376,7 +376,6 @@ class es extends en_gb
         $strings['AllTime'] = 'Todo el tiempo';
         $strings['FilterBy'] = 'Filtrar por';
         $strings['Select'] = 'Seleccionar';
-        $strings['List'] = 'Lista';
         $strings['TotalTime'] = 'Tiempo total';
         $strings['Count'] = 'Cuenta';
         $strings['Usage'] = 'Uso';
@@ -426,6 +425,16 @@ class es extends en_gb
         $strings['FlipSchedule'] = 'Girar la distribución del horario';
         $strings['Next'] = 'Siguiente';
         $strings['Success'] = 'Éxito';
+        $strings['PopoverRequiredError'] = 'Este campo es requerido';
+        $strings['PopoverInvalidIntegerError'] = 'Ingrese un número entero válido';
+        $strings['PopoverInvalidNumberError'] = 'Ingrese un número válido';
+        $strings['PopoverSaved'] = 'Cambio guardado';
+        $strings['PopoverSaveError'] = 'Error al guardar';
+        $strings['PopoverConnectionError'] = 'Error de conexión';
+        $strings['PopoverClear'] = 'Limpiar';
+        $strings['PopoverRichTextUnavailable'] = 'No se pudo cargar el editor de texto. Recargue la página e inténtelo de nuevo.';
+        $strings['PopoverSuggestionRequired'] = 'Elija un usuario de la lista';
+        $strings['PopoverSuggestionsHint'] = 'Busque, o pulse ↓ para ver todos';
         $strings['Participant'] = 'Participante';
         $strings['ResourceFilter'] = 'Filtro de recursos';
         $strings['ResourceGroups'] = 'Grupos de recursos';
@@ -596,6 +605,7 @@ class es extends en_gb
         $strings['ApplyToCurrentUsers'] = 'Aplicar a los usuarios actuales';
         $strings['ReasonText'] = 'Razón';
         $strings['NoAvailableMatchingTimes'] = 'No hay disponibilidad que coincida con tu búsqueda';
+        $strings['AvailableTimesFound'] = 'Horarios disponibles encontrados: %s';
         $strings['Schedules'] = 'Horarios';
         $strings['NotifyUser'] = 'Notificar al usuario';
         $strings['UpdateUsersOnImport'] = 'Actualizar el usuario existente si la dirección del correo electrónico ya existe.';
@@ -1026,7 +1036,6 @@ class es extends en_gb
         $strings['PendingApprovalReservations'] = 'Reservas pendientes de aprobación';
         $strings['LaterThisMonth'] = 'Más tarde este mes';
         $strings['LaterThisYear'] = 'Más tarde este año';
-        $strings['Remaining'] = 'Restante';
         //End Pending Approval Reservations in Dashboard
 
         //Missing Check In/Out Reservations in Dashboard

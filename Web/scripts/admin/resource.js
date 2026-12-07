@@ -168,8 +168,6 @@ function ResourceManagement(opts) {
       elements.colorForm.submit();
     });
 
-    this.BindXEditableListeners();
-
     //modals
     elements.resourcesList.on('click', '.adminButton', function (e) {
       showResourceAdmin(e);
@@ -435,58 +433,6 @@ function ResourceManagement(opts) {
     });
   };
 
-  ResourceManagement.prototype.BindXEditableListeners = function () {
-    elements.resourcesList.on('click', '.renameButton', function (e) {
-      e.stopPropagation();
-      $(this).closest('.resourceDetails').find('.resourceNameField').editable('toggle');
-    });
-
-    elements.resourcesList.on('click', '.changeScheduleButton', function (e) {
-      e.stopPropagation();
-      $(this).closest('.resourceDetails').find('.scheduleName').editable('toggle');
-    });
-
-    elements.resourcesList.on('click', '.changeResourceType', function (e) {
-      e.stopPropagation();
-      $(this).closest('.resourceDetails').find('.resourceTypeName').editable('toggle');
-    });
-
-    elements.resourcesList.on('click', '.changeSortOrder', function (e) {
-      e.stopPropagation();
-      $(this).closest('.resourceDetails').find('.sortOrderValue').editable('toggle');
-    });
-
-    elements.resourcesList.on('click', '.changeLocation', function (e) {
-      e.stopPropagation();
-      $(this).closest('.resourceDetails').find('.locationValue').editable('toggle');
-    });
-
-    elements.resourcesList.on('click', '.changeContact', function (e) {
-      e.stopPropagation();
-      $(this).closest('.resourceDetails').find('.contactValue').editable('toggle');
-    });
-
-    elements.resourcesList.on('click', '.changeDescription', function (e) {
-      e.stopPropagation();
-      $(this).closest('.resourceDetails').find('.descriptionValue').editable('toggle');
-    });
-
-    elements.resourcesList.on('click', '.changeNotes', function (e) {
-      e.stopPropagation();
-      $(this).closest('.resourceDetails').find('.notesValue').editable('toggle');
-    });
-
-    elements.resourcesList.on('click', '.changeResourceAdmin', function (e) {
-      e.stopPropagation();
-      $(this).closest('.resourceDetails').find('.resourceAdminValue').editable('toggle');
-    });
-
-    elements.resourcesList.on('click', '.changeAttribute', function (e) {
-      e.stopPropagation();
-      $(e.target).closest('.updateCustomAttribute').find('.inlineAttribute').editable('toggle');
-    });
-  };
-
   ResourceManagement.prototype.configureAsyncForms = function () {
     var imageSaveErrorHandler = function (result) {
       alert(result);
@@ -621,32 +567,25 @@ function ResourceManagement(opts) {
 
   ResourceManagement.prototype.addResourceGroups = function (resourceGroups) {
     elements.groupDiv.tree({
-      data: resourceGroups,
+      data: decodeNames(resourceGroups),
       saveState: false,
       dragAndDrop: false,
       selectable: false,
       autoOpen: true,
 
       onCreateLi: function (node, $li) {
-        var span = $li.find('span');
-        var itemName = span.text();
         var id = 'group_id' + node.id;
 
-        var label = $(
-          '<div class="form-check"><input group-id="' +
-            node.id +
-            '" name="group_id[]" class="form-check-input" type="checkbox" id="' +
-            id +
-            '" value="' +
-            node.id +
-            '"/><label class="form-check-label" for="' +
-            id +
-            '">' +
-            itemName +
-            '</label></div>'
-        );
+        // Built as elements, not HTML: the group name is text and must never be parsed as markup.
+        var checkbox = $('<input type="checkbox" name="group_id[]" class="form-check-input"/>').attr({
+          'group-id': node.id,
+          id: id,
+          value: node.id,
+        });
+        var label = $('<label class="form-check-label"/>').attr('for', id).text(node.name);
+        var check = $('<div class="form-check"/>').append(checkbox, label);
 
-        $li.find('span').html(label);
+        $li.children('.jqtree-element').find('.jqtree-title').empty().append(check);
       },
     });
   };

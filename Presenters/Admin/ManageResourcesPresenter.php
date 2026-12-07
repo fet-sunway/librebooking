@@ -40,7 +40,6 @@ class ManageResourcesActions
     public const ActionChangeResourceGroups = 'changeResourceGroups';
     public const ActionChangeColor = 'changeColor';
     public const ActionChangeCredits = 'changeCredits';
-    public const ActionPrintQR = 'printQR';
     public const ActionCopyResource = 'actionCopyResource';
     public const ImportResources = 'importResources';
     public const ActionChangeGroupPermission = 'changeGroupPermission';
@@ -128,7 +127,6 @@ class ManageResourcesPresenter extends ActionPresenter
         $this->AddAction(ManageResourcesActions::ActionChangeResourceGroups, 'ChangeResourceGroups');
         $this->AddAction(ManageResourcesActions::ActionChangeColor, 'ChangeColor');
         $this->AddAction(ManageResourcesActions::ActionChangeCredits, 'ChangeCredits');
-        $this->AddAction(ManageResourcesActions::ActionPrintQR, 'PrintQRCode');
         $this->AddAction(ManageResourcesActions::ActionCopyResource, 'ActionCopyResource');
         $this->AddAction(ManageResourcesActions::ImportResources, 'ImportResource');
         $this->AddAction(ManageResourcesActions::ActionChangeGroupPermission, 'ChangeGroupPermission');
@@ -362,6 +360,10 @@ class ManageResourcesPresenter extends ActionPresenter
     {
         $resource = $this->resourceRepository->LoadById($this->page->GetResourceId());
 
+        // TODO: with resource.contact.is.user enabled, reject a contact that is
+        // not a registered user. Only the editor enforces it so far. The contact
+        // arrives as the text "Name <email>", not as a user ID, so the check has
+        // to look the user up by that email address.
         $resource->SetContact($this->page->GetValue());
 
         $this->resourceRepository->Update($resource);
@@ -1134,6 +1136,10 @@ class ManageResourcesPresenter extends ActionPresenter
     public function ProcessDataRequest($dataRequest)
     {
         switch ($dataRequest) {
+            case 'printQR': {
+                $this->PrintQRCode();
+                break;
+            }
             case 'all': {
                 $this->page->SetResourcesJson(array_map(['AdminResourceJson', 'FromBookable'], $this->resourceRepository->GetResourceList()));
                 break;
@@ -1261,54 +1267,6 @@ class AdminResourceJson
     {
         return new AdminResourceJson($resource->GetId(), $resource->GetName());
     }
-}
-
-class UserResults
-{
-    /**
-     * @param UserItemView[] $users
-     * @param int $totalUsers
-     */
-    public function __construct($users, $totalUsers)
-    {
-        foreach ($users as $user) {
-            $this->Users[] = new AutocompleteUser($user->Id, $user->First, $user->Last, $user->Email, $user->Username);
-        }
-        $this->Total = $totalUsers;
-    }
-
-    /**
-     * @var int
-     */
-    public $Total;
-
-    /**
-     * @var AutocompleteUser[]
-     */
-    public $Users;
-}
-
-class GroupResults
-{
-    /**
-     * @param GroupItemView[] $groups
-     * @param int $totalGroups
-     */
-    public function __construct($groups, $totalGroups)
-    {
-        $this->Groups = $groups;
-        $this->Total = $totalGroups;
-    }
-
-    /**
-     * @var int
-     */
-    public $Total;
-
-    /**
-     * @var GroupItemView[]
-     */
-    public $Groups;
 }
 
 class ResourceFilterNone implements IResourceFilter

@@ -311,7 +311,7 @@
                             {/if}
                         </label>
                         <textarea id="description" name="{FormKeys::DESCRIPTION}" class="form-control has-feedback"
-                            {if $DescriptionRequired}required="required" {/if}>{$Description}</textarea>
+                            {if $DescriptionRequired}required="required" {/if}>{$Description|escape:'html':'UTF-8':false}</textarea>
                     </div>
 
                 </div>
@@ -594,11 +594,11 @@
         {/foreach}
 
         {foreach from=$ParticipatingGuests item=guest}
-        reservation.addParticipatingGuest('{$guest}');
+        reservation.addParticipatingGuest('{$guest|unescape:'html'|escape:'javascript'}');
         {/foreach}
 
         {foreach from=$InvitedGuests item=guest}
-        reservation.addInvitedGuest('{$guest}');
+        reservation.addInvitedGuest('{$guest|unescape:'html'|escape:'javascript'}');
         {/foreach}
 
         {foreach from=$Accessories item=accessory}

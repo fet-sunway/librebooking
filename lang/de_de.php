@@ -28,15 +28,8 @@ class de_de extends en_gb
         $dates['short_reservation_date'] = 'd.m.y H:i';
         $dates['dashboard'] = 'l, d.m.Y H:i';
         $dates['period_time'] = 'H:i';
-        $dates['timepicker'] = 'H:i';
-        $dates['mobile_reservation_date'] = 'd.m. H:i';
-        $dates['general_date_js'] = 'dd.mm.yy';
-        $dates['general_time_js'] = 'HH:mm';
-        $dates['timepicker_js'] = 'H:i';
-        $dates['momentjs_datetime'] = 'DD.MM.YY HH:mm';
         $dates['calendar_time'] = 'HH:mm';
         $dates['calendar_dates'] = 'd M';
-        $dates['embedded_date'] = 'd.m.'; // Numeric day.month with leading zeros, e.g. 07.03.
         $dates['embedded_time'] = 'H:i';
         $dates['embedded_datetime'] = 'd.m. H:i';
         $dates['report_date'] = '%d.%m.';
@@ -108,8 +101,6 @@ class de_de extends en_gb
         $strings['Monthly'] = 'Monatlich';
         $strings['Yearly'] = 'Jährlich';
         $strings['RepeatPrompt'] = 'Wiederholen';
-        $strings['hours'] = 'Stunden';
-        $strings['days'] = 'Tage';
         $strings['weeks'] = 'Wochen';
         $strings['months'] = 'Monate';
         $strings['years'] = 'Jahre';
@@ -193,7 +184,6 @@ class de_de extends en_gb
         $strings['ResourcePermissions'] = 'Ressourcenberechtigungen';
         $strings['Reservations'] = 'Reservierungen';
         $strings['Groups'] = 'Gruppen';
-        $strings['Users'] = 'Benutzer';
         $strings['AllUsers'] = 'Alle Benutzer';
         $strings['AllGroups'] = 'Alle Gruppen';
         $strings['AllSchedules'] = 'Alle Terminpläne';
@@ -344,6 +334,9 @@ class de_de extends en_gb
         $strings['AddUser'] = 'Benutzer hinzufügen';
         $strings['UserPermissionInfo'] = 'Aktueller Zugriff zur Ressource unterscheidet sich in Abhängigkeit der Benutzerrolle, der Gruppenberechtigungen oder externer Zugriffseinstellungen';
         $strings['DeleteUserWarning'] = 'Das Löschen des Benutzers führt auch zum Entfernen seiner momentanen, zukünftigen und vergangenen Reservierungen.';
+        $strings['Impersonate'] = 'Ansehen als';
+        $strings['ImpersonationBannerText'] = 'Sie sehen die Anwendung als %s.';
+        $strings['SwitchBackToMyAccount'] = 'Zurück zu meinem Konto wechseln';
         $strings['AddAnnouncement'] = 'Ankündigung hinzufügen';
         $strings['Announcement'] = 'Ankündigung';
         $strings['Priority'] = 'Priorität';
@@ -414,7 +407,6 @@ class de_de extends en_gb
         $strings['AllTime'] = 'Alle Zeiträume';
         $strings['FilterBy'] = 'Filtern von';
         $strings['Select'] = 'Auswahl';
-        $strings['List'] = 'Liste';
         $strings['TotalTime'] = 'Gesamtzeit';
         $strings['Count'] = 'Anzahl';
         $strings['Usage'] = 'Benutzung';
@@ -464,6 +456,16 @@ class de_de extends en_gb
         $strings['FlipSchedule'] = 'Terminplan-Layout umstellen';
         $strings['Next'] = 'Nächste';
         $strings['Success'] = 'Erfolgreich';
+        $strings['PopoverRequiredError'] = 'Dieses Feld ist erforderlich';
+        $strings['PopoverInvalidIntegerError'] = 'Geben Sie eine gültige ganze Zahl ein';
+        $strings['PopoverInvalidNumberError'] = 'Geben Sie eine gültige Zahl ein';
+        $strings['PopoverSaved'] = 'Änderung gespeichert';
+        $strings['PopoverSaveError'] = 'Fehler beim Speichern';
+        $strings['PopoverConnectionError'] = 'Verbindungsfehler';
+        $strings['PopoverClear'] = 'Leeren';
+        $strings['PopoverRichTextUnavailable'] = 'Der Texteditor konnte nicht geladen werden. Laden Sie die Seite neu und versuchen Sie es erneut.';
+        $strings['PopoverSuggestionRequired'] = 'Wählen Sie einen Benutzer aus der Liste';
+        $strings['PopoverSuggestionsHint'] = 'Suchen oder ↓ für alle Benutzer';
         $strings['Participant'] = 'Teilnehmer';
         $strings['ResourceFilter'] = 'Ressourcen Filter';
         $strings['ResourceGroups'] = 'Ressource Gruppe';
@@ -524,7 +526,6 @@ class de_de extends en_gb
         $strings['AllResourceTypes'] = 'Alle Ressourcentypen';
         $strings['AllResourceStatuses'] = 'Alle Ressourcen-Statusangaben';
         $strings['AllowParticipantsToJoin'] = 'Erlaube Teilnehmern, beizutreten';
-        //        $strings['JoinThisReservation'] = 'Dieser Reservierung hinzufügen';
         $strings['Join'] = 'Beitreten';
         $strings['YouAreAParticipant'] = 'Sie sind Teilnehmer dieser Reservierung';
         $strings['YouAreInvited'] = 'Sie sind zu dieser Reservierung eingeladen';
@@ -634,6 +635,7 @@ class de_de extends en_gb
         $strings['ApplyToCurrentUsers'] = 'Auf aktuelle Benutzer anwenden';
         $strings['ReasonText'] = 'Begründung Text';
         $strings['NoAvailableMatchingTimes'] = 'Es sind keine Zeiträume verfügbar, die zu Ihrer Suche passen';
+        $strings['AvailableTimesFound'] = 'Verfügbare Zeiträume gefunden: %s';
         $strings['Schedules'] = 'Terminpläne';
         $strings['NotifyUser'] = 'Benutzer benachrichtigen';
         $strings['UpdateUsersOnImport'] = 'Aktualisiere vorhandene Benutzer, falls die E-Mail bereits existiert';
@@ -777,15 +779,8 @@ class de_de extends en_gb
         $strings['AddDate'] = 'Datum hinzufügen';
         $strings['RepeatOn'] = 'Wiederholen am';
         $strings['ScheduleConcurrentMaximum'] = 'Maximal <b>%s</b> Ressourcen können gleichzeitig reserviert werden';
-        $strings['ScheduleConcurrentMaximumNone'] = 'Es können unbeschränkt viele Ressourcen gleichzeitig reserviert werden';
-        $strings['ScheduleMaximumConcurrent'] = 'Maximale Anzahl gleichzeitig reservierter Ressourcen';
-        $strings['ScheduleMaximumConcurrentNote'] = 'Beschränkt die maximale Zahl der gleichzeitig reservierbaren Ressourcen für diesen Terminplan.';
         $strings['ScheduleResourcesPerReservationMaximum'] = 'Jede Reservierung ist auf maximal <b>%s</b> Ressourcen beschränkt';
-        $strings['ScheduleResourcesPerReservationNone'] = 'Es gibt keine Beschränkung für Ressourcen pro Reservierung';
-        $strings['ScheduleResourcesPerReservation'] = 'Maximale Anzahl an Ressourcen pro Reservierung';
         $strings['ResourceConcurrentReservations'] = 'Lasse %s gleichzeitige Reservierungen zu';
-        $strings['ResourceConcurrentReservationsNone'] = 'Lasse keine gleichzeitigen Reservierungen zu';
-        $strings['AllowConcurrentReservations'] = 'Lasse gleichzeitige Reservierungen zu';
         $strings['ResourceDisplayInstructions'] = 'Keine Ressource ausgewählt. Die URL zum Anzeigen einer Ressource finden Sie unter Anwendungsverwaltung, Ressourcen. Die Ressource muss öffentlich einsehbar sein.';
         $strings['Owner'] = 'Besitzer';
         $strings['MaximumConcurrentReservations'] = 'Maximale gleichzeitige Reservierungen';
@@ -1048,7 +1043,6 @@ class de_de extends en_gb
         $strings['PendingApprovalReservations'] = 'Reservierungen zur Genehmigung ausstehend';
         $strings['LaterThisMonth'] = 'Später in diesem Monat';
         $strings['LaterThisYear'] = 'Später in diesem Jahr';
-        $strings['Remaining'] = 'Verbleibend';
         //End Pending Approval Reservations in Dashboard
 
         //Missing Check In/Out Reservations in Dashboard

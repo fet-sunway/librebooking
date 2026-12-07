@@ -68,9 +68,6 @@
             <link href="https://cdn.datatables.net/buttons/4.0.1/css/buttons.bootstrap5.min.css" rel="stylesheet" integrity="sha384-bYPwNBWmi1WFXmRpFZBo/GIeUEOJhbZ+Lcavx5JEeGMZVFxBtV7+FXUtsJZd/+yD" crossorigin="anonymous">
         {/if}
     {/if}
-    {if isset($InlineEdit) && $InlineEdit}
-        {vendor_css src="x-editable/1.5.1/css/bootstrap-editable.css"}
-    {/if}
     {if isset($Select2) && $Select2}
         {if isset($UseLocalJquery) && $UseLocalJquery}
             {vendor_css src="select2/4.1.0/css/select2.min.css"}
@@ -125,6 +122,13 @@
     {elseif !empty($ScriptUrlMissingWebSuffix)}
         <div id="script-url-web-suffix-warning" class="alert alert-danger text-center m-2" role="alert">
             {translate key="ScriptUrlMissingWebSuffix"}
+        </div>
+    {/if}
+
+    {if !empty($IsImpersonating)}
+        <div class="alert alert-warning text-center m-2" role="alert" id="impersonation-banner">
+            {$ImpersonationBannerText}
+            <a href="#" id="switch-back-link" class="alert-link fw-bold ms-2">{translate key="SwitchBackToMyAccount"}</a>
         </div>
     {/if}
 

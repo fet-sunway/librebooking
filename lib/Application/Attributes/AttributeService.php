@@ -23,6 +23,17 @@ interface IAttributeService
     public function Validate($category, $attributeValues, $entityIds = [], $ignoreEmpty = false, $isAdmin = false);
 
     /**
+     * Drops the values of admin only attributes. Use it before saving values
+     * submitted by someone who is not an administrator, such as a user editing
+     * their own profile.
+     *
+     * @param int|CustomAttributeCategory $category
+     * @param AttributeValue[] $attributeValues
+     * @return AttributeValue[]
+     */
+    public function RemoveAdminOnlyValues($category, $attributeValues): array;
+
+    /**
      * @param $category int|CustomAttributeCategory
      * @return array|CustomAttribute[]
      */
@@ -204,6 +215,29 @@ class AttributeService implements IAttributeService
         return new AttributeServiceValidationResult($isValid, $errors, $invalidAttributes);
     }
 
+    public function RemoveAdminOnlyValues($category, $attributeValues): array
+    {
+        if (empty($attributeValues)) {
+            return [];
+        }
+
+        $adminOnlyIds = [];
+        foreach ($this->attributeRepository->GetByCategory($category) as $attribute) {
+            if ($attribute->AdminOnly()) {
+                $adminOnlyIds[] = (int)$attribute->Id();
+            }
+        }
+
+        return array_values(array_filter(
+            array: $attributeValues,
+            callback: static fn (AttributeValue $value): bool => !in_array(
+                needle: (int)$value->AttributeId,
+                haystack: $adminOnlyIds,
+                strict: true,
+            ),
+        ));
+    }
+
     public function GetByCategory($category)
     {
         return $this->attributeRepository->GetByCategory($category);
@@ -225,6 +259,13 @@ class AttributeService implements IAttributeService
             }
         }
 
+        // The edit form asks for the attributes of the user it has selected,
+        // who decides which fields are shown. A value that is already stored
+        // belongs to the reservation's owner: it is only filled in when the
+        // owner's rules show it too.
+        $ownerId = $reservationView->OwnerId;
+        $checkStoredOwner = !empty($ownerId) && $requestedUserId != $ownerId;
+
         $attributes = [];
         $customAttributes = $this->GetByCategory(CustomAttributeCategory::RESERVATION);
         foreach ($customAttributes as $attribute) {
@@ -237,15 +278,33 @@ class AttributeService implements IAttributeService
                             && $this->AvailableForResource($userSession, $secondaryCategory, $attribute, $requestedResourceIds))
                     )
             ) {
-                $viewableForPrivate = !$attribute->IsPrivate() || $this->CanReserveFor($userSession, $requestedUserId);
-                $viewableForAdmin = !$attribute->AdminOnly() || $this->GetAuthorizationService()->IsAdminFor($userSession, $requestedUserId);
-                if ($viewableForPrivate && $viewableForAdmin) {
-                    $attributes[] = new LBAttribute($attribute, $reservationView->GetAttributeValue($attribute->Id()));
+                if ($this->CanViewAttributeOf(userSession: $userSession, attribute: $attribute, userId: $requestedUserId)) {
+                    $showStoredValue = !$checkStoredOwner
+                        || $this->CanViewAttributeOf(userSession: $userSession, attribute: $attribute, userId: $ownerId);
+                    $attributes[] = new LBAttribute(
+                        attributeDefinition: $attribute,
+                        value: $showStoredValue ? $reservationView->GetAttributeValue(attributeId: $attribute->Id()) : null
+                    );
                 }
             }
         }
 
         return $attributes;
+    }
+
+    /**
+     * The private and admin only rules for an attribute of a reservation
+     * that belongs to the given user.
+     *
+     * @param int $userId
+     */
+    private function CanViewAttributeOf(UserSession $userSession, CustomAttribute $attribute, $userId): bool
+    {
+        $viewableForPrivate = !$attribute->IsPrivate()
+            || $this->CanReserveFor(userSession: $userSession, requestedUserId: $userId);
+        $viewableForAdmin = !$attribute->AdminOnly() || $this->GetAuthorizationService()->IsAdminFor($userSession, $userId);
+
+        return $viewableForPrivate && $viewableForAdmin;
     }
 
     private function CanReserveFor(UserSession $userSession, $requestedUserId)

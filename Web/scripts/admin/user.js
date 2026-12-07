@@ -113,14 +113,8 @@ function UserManagement(opts) {
       window.location.href = url;
     });
 
-    elements.userList.on('click', '.changeAttribute', function (e) {
-      e.stopPropagation();
-      $(e.target).closest('.updateCustomAttribute').find('.inlineAttribute').editable('toggle');
-    });
-
-    elements.userList.find('.changeCredits').click(function (e) {
-      e.stopPropagation();
-      $(this).editable('toggle');
+    elements.userList.on('click', '.impersonate', function (e) {
+      impersonateUser($(this));
     });
 
     elements.userAutocomplete.userAutoComplete(options.userAutocompleteUrl, function (ui) {
@@ -413,6 +407,17 @@ function UserManagement(opts) {
         changeStatusResultCallback
       );
     }
+  };
+
+  var impersonateUser = function (linkElement) {
+    PerformAsyncAction(linkElement, getSubmitCallback(options.actions.impersonate), null, function (data) {
+      if (data && data.success) {
+        window.location.href = options.dashboardUrl;
+      } else {
+        // Denied server-side; reload to refresh the list.
+        window.location.reload();
+      }
+    });
   };
 
   var changeGroups = function () {

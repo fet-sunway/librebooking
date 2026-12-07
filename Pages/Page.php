@@ -91,6 +91,15 @@ abstract class Page implements IPage
         $this->smarty->assign('CanViewResourceAdmin', $userSession->IsResourceAdmin);
         $this->smarty->assign('CanViewScheduleAdmin', $userSession->IsScheduleAdmin);
         $this->smarty->assign('CanViewResponsibilities', !$userSession->IsAdmin && ($userSession->IsGroupAdmin || $userSession->IsResourceAdmin || $userSession->IsScheduleAdmin));
+        $impersonator = $this->server->GetSession(name: SessionKeys::IMPERSONATOR_SESSION);
+        $isImpersonating = $userSession->IsLoggedIn() && $impersonator instanceof UserSession;
+        $this->smarty->assign(tpl_var: 'IsImpersonating', value: $isImpersonating);
+        if ($isImpersonating) {
+            // Not {translate args=}: it splits args on commas and doesn't HTML-escape.
+            $name = htmlspecialchars(string: (string) $userSession->FullName());
+            $bannerText = sprintf($resources->GetString(key: 'ImpersonationBannerText'), $name);
+            $this->smarty->assign(tpl_var: 'ImpersonationBannerText', value: $bannerText);
+        }
         $allowAllUsersToReports = Configuration::Instance()->GetKey(ConfigKeys::REPORTS_ALLOW_ALL_USERS, new BooleanConverter());
         $this->smarty->assign('CanViewReports', ($allowAllUsersToReports || $userSession->IsAdmin || $userSession->IsGroupAdmin || $userSession->IsResourceAdmin || $userSession->IsScheduleAdmin));
 
@@ -322,19 +331,49 @@ abstract class Page implements IPage
         $this->smarty->assign($var, $value);
     }
 
+    /**
+     * Assigns a value as JSON to print inside an inline script. `<`, `>`, `&` and both quotes are
+     * hex-escaped, so text in the data such as `</script>` or `<!--` cannot end the script block or
+     * change how the browser parses it.
+     */
+    protected function SetScriptJson(string $var, mixed $value): void
+    {
+        $this->Set(
+            var: $var,
+            value: json_encode(
+                value: $value,
+                flags: JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE
+                    | JSON_THROW_ON_ERROR
+            )
+        );
+    }
+
     public function EnforceCSRFCheck()
     {
-        $session = $this->server->GetUserSession();
-        if (!$session->IsLoggedIn()) {
-            return;
-        }
-        $token = $this->GetForm(FormKeys::CSRF_TOKEN);
-        $session = $this->server->GetUserSession();
-        if ($this->IsPost() && (empty($token) || $token != $session->CSRFToken)) {
-            Log::Error('Possible CSRF attack. Submitted token=%s, Expected token=%s', $token, $session->CSRFToken);
+        if (!$this->HasValidCSRFToken()) {
+            $session = $this->server->GetUserSession();
+            $token = $this->GetForm(FormKeys::CSRF_TOKEN);
+            $problem = empty($token) ? 'missing' : 'mismatched';
+            Log::Error('Possible CSRF attack: %s CSRF token for user %s', $problem, $session->UserId);
             http_response_code(500);
             die('Insecure request');
         }
+    }
+
+    /**
+     * Checked for every request method: actions are dispatched from the query
+     * string, so limiting the check to POST would let a GET bypass it.
+     */
+    public function HasValidCSRFToken(): bool
+    {
+        $session = $this->server->GetUserSession();
+        if (!$session->IsLoggedIn()) {
+            return true;
+        }
+
+        $token = $this->GetForm(FormKeys::CSRF_TOKEN);
+
+        return is_string($token) && $token !== '' && hash_equals((string)$session->CSRFToken, $token);
     }
 
     public function GetSortField()
