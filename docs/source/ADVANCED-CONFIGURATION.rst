@@ -169,6 +169,27 @@ Application Advanced Settings
 
      'app.debug' => false,
 
+  In debug mode the template engine can be switched for one browser, to
+  compare a page in Smarty and Twig. Add ``?template_engine=twig`` or
+  ``?template_engine=smarty`` to the address of a page. The choice replaces the
+  ``template.engine`` setting and is kept in a cookie for 30 days; delete the
+  ``template_engine`` cookie to use the setting again. A page whose template has
+  not been migrated to Twig is still rendered by Smarty. The footer and the
+  ``X-Template-Engine`` response header name the engine that rendered the page.
+
+  Debug mode can also compare the two engines. Add ``?template_compare=1`` to the
+  address of a page to start and ``?template_compare=0`` to end. The choice is
+  kept in a cookie for 30 days. Each page is then rendered with both engines, and
+  the browser always gets the Smarty page, whatever engine is selected. The
+  footer then says ``smarty (forced by template_compare=1)``. The
+  ``X-Template-Comparison`` response header and a badge in the upper right corner
+  of the page have the result: ``match``, ``mismatch``, ``error`` or ``skipped``
+  with a reason. Only complete pages have the badge, and only those whose
+  template has been migrated are compared. Unless ``logging.level`` is ``none``,
+  the application log has the template and the place of each mismatch and error,
+  but no content of the page. To see a difference, end the comparison, open the
+  page with each engine and compare the page sources.
+
 **admin.email.name**
   Display name used for outgoing admin emails.
 

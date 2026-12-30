@@ -462,10 +462,16 @@ class pl extends en_gb
         $strings['TallScheduleDisplay'] = 'Układ wysoki';
         $strings['WideScheduleDisplay'] = 'Układ szeroki';
         $strings['CondensedWeekScheduleDisplay'] = 'Układ dopasowany tygodniowy';
-        $strings['ResourceGroupHelp1'] = 'Przeciągaj grupy zasobów, aby zmienić ich porządek.';
-        $strings['ResourceGroupHelp2'] = 'Kliknij prawym przyciskiem myszy na grupę zasobu, aby zobaczyć dodatkowe opcje.';
-        $strings['ResourceGroupHelp3'] = 'Przeciągaj zasoby, aby dodać je do grup.';
-        $strings['ResourceGroupWarning'] = 'Każdy zasób musi być przypisany do co najmniej jednej grupy. Nieprzypisane zasoby nie będą mogły być rezerwowane.';
+        $strings['ResourceGroupPurpose'] = 'Grupy zasobów porządkują zasoby w drzewo, aby łatwiej było je znaleźć: użytkownicy mogą filtrować harmonogram i kalendarz według grupy oraz dodać do rezerwacji całą grupę naraz. Grupy nie zmieniają tego, kto może zobaczyć lub zarezerwować zasób, a zasoby, które nie należą do żadnej grupy, nadal można rezerwować: lista zasobów oznacza je jako „%s”.';
+        $strings['ResourceGroupHelp1'] = 'Użyj przycisku edycji obok nazwy grupy zasobów, aby zobaczyć dodatkowe opcje.';
+        $strings['ResourceGroupHelp2'] = 'Aby dodać zasoby do grupy lub je z niej usunąć, użyj opcji dodawania zasobów w menu edycji grupy.';
+        $strings['ResourceGroupHelp3'] = 'Aby przenieść grupę do innej grupy, użyj opcji przenoszenia w menu edycji grupy.';
+        $strings['SearchResources'] = 'Szukaj zasobów';
+        $strings['NotInAnyGroup'] = 'Nie należy do żadnej grupy';
+        $strings['Selected'] = 'Wybrane';
+        $strings['NotSelected'] = 'Niewybrane';
+        $strings['TopLevelGroup'] = 'Najwyższy poziom';
+        $strings['ResourceGroupSaveError'] = 'Nie udało się zapisać zmiany. Odśwież stronę, aby zobaczyć grupy zasobów w zapisanej postaci.';
         $strings['ResourceType'] = 'Typ zasobu';
         $strings['AppliesTo'] = 'Dotyczy';
         $strings['UniquePerInstance'] = 'Unique Per Instance';
@@ -807,7 +813,6 @@ class pl extends en_gb
         $strings['PopulateExampleData'] = 'Import przykładowych danych. Tworzy konto administratora: admin/password oraz konto użytkownika: user/password';
         $strings['DataWipeWarning'] = 'Uwaga: Wszystkie istniejące dane zostaną usunięte!';
         $strings['RunInstallation'] = 'Uruchom instalację';
-        $strings['UpgradeNotice'] = 'Aktualizacja z wersji <b>%s</b> do wersji <b>%s</b>';
         $strings['RunUpgrade'] = 'Uruchom aktualizację';
         $strings['Executing'] = 'Wykonywanie';
         $strings['StatementFailed'] = 'Niepowodzenie. Szczegóły:';
@@ -817,7 +822,6 @@ class pl extends en_gb
         $strings['InstallationSuccess'] = 'Instalacja zakończona pomyślnie!';
         $strings['RegisterAdminUser'] = 'Zarejestruj użytkownika będącego administratorem. Czynnosć jest wymagana, jeśli nie importowano przykładowych danych. Upewnij się, że parametr $conf[\'settings\'][\'allow.self.registration\'] w pliku %s. ma wartość \'true\'';
         $strings['LoginWithSampleAccounts'] = 'Jeśli zaimportowano przykładowe wpisy do bazy, możesz zalogować się używając danych admin/password dla administratora lub user/password dla uzytkownika podstawowego.';
-        $strings['InstalledVersion'] = 'Korzystasz z LibreBooking w wersji %s.';
         $strings['InstallUpgradeConfig'] = 'Zaleca się uaktualnienie pliku konfiguracyjnego';
         $strings['InstallationFailure'] = 'Podczas instalacji napotkano problemy. Popraw je i uruchom instalację ponownie.';
         $strings['ConfigureApplication'] = 'Skonfiguruj LibreBooking';

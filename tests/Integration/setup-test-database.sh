@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
-# (Re)create the integration test database: schema, upgrades, base data and
-# sample data. Used by the Integration Tests workflow and for local runs.
+# (Re)create the integration test database with
+# database_schema/setup-database.sh: schema, base data, upgrades and sample
+# data. Used by the Integration Tests workflow and for local runs.
 #
 # DESTRUCTIVE: drops and recreates the database named by LB_TEST_DB_NAME. To
 # protect real data, the name must end in "_test".
@@ -42,56 +43,13 @@ if [[ "${db_name}" != *_test ]]; then
     exit 1
 fi
 
-if [[ ! "${db_name}" =~ ^[A-Za-z0-9_]+$ ]]; then
-    echo "ERROR: database name '${db_name}' may only contain letters, digits and underscores." >&2
-    exit 1
-fi
-
-if [[ "${db_port}" != "3306" ]]; then
-    # phing-tasks/UpgradeDbTask.php only accepts a host, so it always uses the default port.
-    echo "ERROR: LB_TEST_DB_PORT must be 3306; the upgrade task cannot use another port." >&2
-    exit 1
-fi
-
-if command -v mariadb >/dev/null 2>&1; then
-    mysql_client=mariadb
-elif command -v mysql >/dev/null 2>&1; then
-    mysql_client=mysql
-else
-    echo "ERROR: neither the 'mariadb' nor the 'mysql' client was found." >&2
-    exit 1
-fi
-
 root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 schema_dir="${root_dir}/database_schema"
 
-# Pass the password via the environment so it doesn't appear in the process list.
-export MYSQL_PWD="${db_password}"
-db() {
-    "${mysql_client}" --host="${db_host}" --port="${db_port}" --user="${db_user}" "$@"
-}
-
+# "set -e" stops this script when a step fails in there.
 echo "Recreating database ${db_name} on ${db_host}:${db_port}"
-db --execute="DROP DATABASE IF EXISTS \`${db_name}\`; CREATE DATABASE \`${db_name}\`;"
-
-echo "Loading schema"
-db "${db_name}" <"${schema_dir}/create-schema.sql"
-
-echo "Applying upgrades"
-upgrade_output="$(php "${root_dir}/phing-tasks/UpgradeDbTask.php" "${db_user}" "${db_password}" "${db_host}" "${db_name}" "${schema_dir}")"
-echo "${upgrade_output}"
-# A failing statement normally makes mysqli throw, so the task exits non-zero and
-# "set -e" stops here. If mysqli error reporting is turned off, the task instead
-# prints "Failed on statement" and exits 0, so check its output too.
-if grep -q '^Failed on statement' <<<"${upgrade_output}"; then
-    echo "ERROR: a database upgrade statement failed." >&2
-    exit 1
-fi
-
-echo "Loading base data"
-db "${db_name}" <"${schema_dir}/create-data.sql"
-
-echo "Loading sample data"
-db "${db_name}" <"${LB_TEST_SAMPLE_DATA:-${schema_dir}/sample-data-utf8.sql}"
+DB_HOST="${db_host}" DB_PORT="${db_port}" DB_NAME="${db_name}" DB_USER="${db_user}" \
+    DB_PASSWORD="${db_password}" bash "${schema_dir}/setup-database.sh" --yes \
+    --sample-data-file="${LB_TEST_SAMPLE_DATA:-${schema_dir}/sample-data-utf8.sql}"
 
 echo "Test database ${db_name} is ready."

@@ -127,6 +127,23 @@ class EmbeddedCalendarPresenterTest extends TestBase
         $this->assertEquals(new DateRange($first, $last), $this->reservationRepository->_LastRange, 'end date at midnnight of next day to get all of last days reservations');
     }
 
+    public function testMonthEndsWithTheCurrentMonthWhenTheNextOneIsShorter(): void
+    {
+        $timezone = $this->fakeConfig->GetDefaultTimezone();
+        Date::_SetNow(Date::Parse(dateString: '2026-01-31', timezone: $timezone));
+        $this->page->_DisplayType = 'month';
+
+        $this->presenter->PageLoad();
+
+        $this->assertEquals(
+            new DateRange(
+                begin: Date::Parse(dateString: '2025-12-28', timezone: $timezone),
+                end: Date::Parse(dateString: '2026-02-01', timezone: $timezone)
+            ),
+            $this->reservationRepository->_LastRange
+        );
+    }
+
     public function testTitleFormatterEscapesTitleUserAndResource()
     {
         $this->fakeConfig->SetKey(ConfigKeys::PRIVACY_HIDE_USER_DETAILS, 'false');
@@ -166,6 +183,42 @@ class EmbeddedCalendarPresenterTest extends TestBase
 
         $this->assertStringNotContainsString('secret', $label);
         $this->assertStringContainsString('<br/>resource name', $label);
+    }
+
+    public function testTitleFormatterKeepsItsKeywordsInTheValues(): void
+    {
+        $this->fakeConfig->SetKey(configDef: ConfigKeys::PRIVACY_HIDE_USER_DETAILS, value: 'false');
+        $this->fakeConfig->SetKey(configDef: ConfigKeys::PRIVACY_HIDE_RESERVATION_DETAILS, value: 'false');
+        $reservation = $this->GetReservationListItem(
+            title: 'New user and resource training',
+            firstName: 'Ann',
+            resourceName: 'Room'
+        );
+        $formatter = new EmbeddedCalendarTitleFormatter(
+            timezone: 'UTC',
+            displayType: 'agenda',
+            requestedFormat: 'title,user,resource'
+        );
+
+        $label = $formatter->Format(reservation: $reservation, boundDate: Date::Now());
+
+        $this->assertSame('<br/>New user and resource training<br/>Ann <br/>Room', $label);
+    }
+
+    public function testTitleFormatterShowsValuesThatAreZero(): void
+    {
+        $this->fakeConfig->SetKey(configDef: ConfigKeys::PRIVACY_HIDE_RESERVATION_DETAILS, value: 'false');
+        $reservation = $this->GetReservationListItem(title: '0', firstName: 'Ann', resourceName: '0');
+        $formatter = new EmbeddedCalendarTitleFormatter(
+            timezone: 'UTC',
+            displayType: 'agenda',
+            requestedFormat: 'title,resource'
+        );
+
+        $this->assertSame(
+            '<br/>0<br/>0',
+            $formatter->Format(reservation: $reservation, boundDate: Date::Now())
+        );
     }
 
     private function GetReservationListItem(string $title, string $firstName, string $resourceName): ReservationListItem

@@ -2,6 +2,7 @@
 
 require_once(ROOT_DIR . 'lib/Config/ConfigKey.php');
 require_once(ROOT_DIR . 'lib/Config/ConfigKeysMeta.php');
+require_once(ROOT_DIR . 'lib/Common/Helpers/EnvHelper.php');
 
 abstract class AbstractConfigKeys
 {
@@ -124,15 +125,28 @@ abstract class AbstractConfigKeys
     /** @param ConfigKey|array<string, mixed> $config */
     public static function hasEnv(ConfigKey|array $config): bool
     {
-        $envKey = ConfigKeysMeta::envKeyForConfig(config: $config);
-        if ($envKey === null) {
-            return false;
-        }
-
-        return getenv($envKey) !== false;
+        return self::envValue(config: $config) !== null;
     }
 
-    protected static function getCanonicalLookupKey(ConfigKey $config): ?string
+    /**
+     * The value an environment variable sets for the key, read the way
+     * Configuration::GetKey() reads it: also from a .env file, and an empty
+     * value counts as not set.
+     *
+     * @param ConfigKey|array<string, mixed> $config
+     */
+    public static function envValue(ConfigKey|array $config): ?string
+    {
+        $envKey = ConfigKeysMeta::envKeyForConfig(config: $config);
+        $value = $envKey !== null ? env($envKey) : null;
+
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    /**
+     * Returns the key used to look up this definition, including the plugin section when applicable.
+     */
+    public static function getCanonicalLookupKey(ConfigKey $config): ?string
     {
         return $config->key !== '' ? $config->key : null;
     }

@@ -425,10 +425,16 @@ class fi_fi extends en_gb
         $strings['TallScheduleDisplay'] = 'Käytä korkeaa kalenterinäyttöä';
         $strings['WideScheduleDisplay'] = 'Käytä leveää kalenterinäyttöä';
         $strings['CondensedWeekScheduleDisplay'] = 'Käytä tiivistetyä viikkonäyttöä';
-        $strings['ResourceGroupHelp1'] = 'Vedä ja pudota resurssiryhmiä järjestääksesi uudelleen.';
-        $strings['ResourceGroupHelp2'] = 'Klikkaa oikealla resurssiryhmänimeä muita toimenpiteitä varten.';
-        $strings['ResourceGroupHelp3'] = 'Vedä ja pudota tiloja lisätäksesi ne ryhmiin.';
-        $strings['ResourceGroupWarning'] = 'Jos käytät resurssiryhmiä, liitä jokainen resurssi ainakin yhteen ryhmään. Muuten niitä ei voi varata.';
+        $strings['ResourceGroupPurpose'] = 'Resurssiryhmät järjestävät resurssit puuksi, jotta ne löytyvät helpommin: käyttäjät voivat suodattaa aikataulun ja kalenterin ryhmän mukaan ja lisätä varaukseen kokonaisen ryhmän kerralla. Ryhmät eivät muuta sitä, kuka voi nähdä tai varata resurssin, ja resursseja, jotka eivät ole missään ryhmässä, voi silti varata: resurssiluettelo merkitsee ne tekstillä ”%s”.';
+        $strings['ResourceGroupHelp1'] = 'Käytä resurssiryhmän nimen vieressä olevaa muokkauspainiketta muita toimenpiteitä varten.';
+        $strings['ResourceGroupHelp2'] = 'Voit lisätä ryhmään resursseja tai poistaa niitä ryhmän muokkausvalikon resurssien lisäystoiminnolla.';
+        $strings['ResourceGroupHelp3'] = 'Voit siirtää ryhmän toisen ryhmän sisään ryhmän muokkausvalikon siirtotoiminnolla.';
+        $strings['SearchResources'] = 'Etsi resursseja';
+        $strings['NotInAnyGroup'] = 'Ei missään ryhmässä';
+        $strings['Selected'] = 'Valitut';
+        $strings['NotSelected'] = 'Valitsemattomat';
+        $strings['TopLevelGroup'] = 'Ylin taso';
+        $strings['ResourceGroupSaveError'] = 'Muutosta ei voitu tallentaa. Lataa sivu uudelleen nähdäksesi resurssiryhmät sellaisina kuin ne on tallennettu.';
         $strings['ResourceType'] = 'Resurssityyppi';
         $strings['AppliesTo'] = 'Koskee';
         $strings['UniquePerInstance'] = 'Uniikki Jokaiselle Esiintymälle';
@@ -1021,7 +1027,6 @@ class fi_fi extends en_gb
         $strings['PopulateExampleData'] = 'Tuo esimerkkidata. Luo ylläpitäjätili: admin/password ja käyttäjätili: user/password';
         $strings['DataWipeWarning'] = 'Varoitus: Tämä poistaa kaikki olemassa olevat tiedot';
         $strings['RunInstallation'] = 'Suorita asennus';
-        $strings['UpgradeNotice'] = 'Päivität versiosta <b>%s</b> versioon <b>%s</b>';
         $strings['RunUpgrade'] = 'Suorita päivitys';
         $strings['Executing'] = 'Suoritetaan';
         $strings['StatementFailed'] = 'Epäonnistui. Yksityiskohdat:';
@@ -1031,7 +1036,6 @@ class fi_fi extends en_gb
         $strings['InstallationSuccess'] = 'Asennus valmistui onnistuneesti!';
         $strings['RegisterAdminUser'] = 'Rekisteröi ylläpitäjätilisi. Tämä vaaditaan, jos et tuonut esimerkkidataa. Varmista, että $conf[\'settings\'][\'allow.self.registration\'] = \'true\' tiedostossasi %s.';
         $strings['LoginWithSampleAccounts'] = 'Jos tuot esimerkkidatan, voit kirjautua admin/password (ylläpitäjä) tai user/password (peruskäyttäjä).';
-        $strings['InstalledVersion'] = 'Käytössä on nyt LibreBooking versio %s';
         $strings['InstallUpgradeConfig'] = 'Suositus: päivitä konfiguraatiotiedostosi';
         $strings['InstallationFailure'] = 'Asennuksessa ilmeni ongelmia. Korjaa ne ja yritä asennus uudelleen.';
         $strings['ConfigureApplication'] = 'Konfiguroi LibreBooking';

@@ -5,7 +5,7 @@
         <div class="card-body">
             <h1 class="text-center border-bottom mb-2">{translate key="FindATime"}</h1>
             <form role="form" name="searchForm" id="searchForm" method="post"
-                action="{$smarty.server.SCRIPT_NAME}?action=search">
+                action="{$smarty.server.SCRIPT_NAME|escape:'html'}?action=search">
                 <div class="row gy-2 mb-2">
                     <div class="form-group col-12 col-sm-2 d-flex align-items-center">
                         <div class="form-check">
@@ -18,7 +18,7 @@
                         <select id="resourceGroups" class="form-select form-select-sm" multiple="multiple"
                             {formname key=RESOURCE_ID multi=true} disabled="disabled">
                             {foreach from=$Resources item=resource}
-                                <option value="{$resource->GetId()}">{$resource->GetName()|escape}</option>
+                                <option value="{$resource->GetId()}">{$resource->GetName()|escape:'html':'UTF-8':false}</option>
                             {/foreach}
                         </select>
                     </div>
@@ -123,7 +123,7 @@
                     </div>
                     <div class="form-group col-6">
                         <label for="resourceType" class="hidden">{translate key=ResourceType}</label>
-                        <select id="resourceType" {formname key=RESOURCE_TYPE_ID} {formname key=RESOURCE_TYPE_ID}
+                        <select id="resourceType" {formname key=RESOURCE_TYPE_ID}
                             class="form-select form-select-sm">
                             <option value="">- {translate key=ResourceType} -</option>
                             {object_html_options options=$ResourceTypes label='Name' key='Id' selected=$ResourceTypeIdFilter}

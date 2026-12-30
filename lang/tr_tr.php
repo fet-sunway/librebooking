@@ -426,10 +426,17 @@ class tr_tr extends en_gb
         $strings['TallScheduleDisplay'] = 'Use the tall schedule display';
         $strings['WideScheduleDisplay'] = 'Use the wide schedule display';
         $strings['CondensedWeekScheduleDisplay'] = 'Use condensed week schedule display';
-        $strings['ResourceGroupHelp1'] = 'Drag and drop resource groups to reorganize.';
-        $strings['ResourceGroupHelp2'] = 'Right click a resource group name for additional actions.';
-        $strings['ResourceGroupHelp3'] = 'Drag and drop resources to add them to groups.';
-        $strings['ResourceGroupWarning'] = 'If using resource groups, each resource must be assigned to at least one group. Unassigned resources will not be able to be reserved.';
+        $strings['ResourceGroupPurpose'] = 'Kaynak grupları, kaynakları daha kolay bulunmaları için bir ağaç halinde düzenler: kullanıcılar takvimi ve programı gruba göre filtreleyebilir ve bir rezervasyona tek seferde bütün bir grubu ekleyebilir. Gruplar bir kaynağı kimin görebileceğini veya rezerve edebileceğini değiştirmez; hiçbir grupta olmayan kaynaklar yine de rezerve edilebilir ve kaynak listesinde “%s” olarak işaretlenir.';
+        $strings['ResourceGroupHelp1'] = 'Ek işlemler için kaynak grubu adının yanındaki düzenleme düğmesini kullanın.';
+        $strings['ResourceGroupHelp2'] = 'Bir gruba kaynak eklemek veya gruptan kaynak çıkarmak için grubun düzenleme menüsündeki kaynak ekleme seçeneğini kullanın.';
+        $strings['ResourceGroupHelp3'] = 'Bir grubu başka bir grubun içine yerleştirmek için grubun düzenleme menüsündeki taşıma seçeneğini kullanın.';
+        $strings['SearchResources'] = 'Kaynak ara';
+        $strings['NotInAnyGroup'] = 'Hiçbir grupta değil';
+        $strings['Selected'] = 'Seçili';
+        $strings['NotSelected'] = 'Seçili olmayan';
+        $strings['TopLevelGroup'] = 'En üst düzey';
+        $strings['ResourceGroupSaveError'] = 'Değişiklik kaydedilemedi. Kaynak gruplarını kaydedildikleri haliyle görmek için sayfayı yeniden yükleyin.';
+        $strings['Refresh'] = 'Yenile';
         $strings['ResourceType'] = 'Tip';
         $strings['AppliesTo'] = 'Applies To';
         $strings['UniquePerInstance'] = 'Unique Per Instance';
@@ -598,7 +605,6 @@ class tr_tr extends en_gb
         $strings['PopulateExampleData'] = 'Import sample data. Creates admin account: admin/password and user account: user/password';
         $strings['DataWipeWarning'] = 'Warning: This will delete any existing data';
         $strings['RunInstallation'] = 'Run Installation';
-        $strings['UpgradeNotice'] = 'You are upgrading from version <b>%s</b> to version <b>%s</b>';
         $strings['RunUpgrade'] = 'Run Upgrade';
         $strings['Executing'] = 'Executing';
         $strings['StatementFailed'] = 'Failed. Details:';
@@ -608,7 +614,6 @@ class tr_tr extends en_gb
         $strings['InstallationSuccess'] = 'Installation completed successfully!';
         $strings['RegisterAdminUser'] = 'Register your admin user. This is required if you did not import the sample data. Ensure that $conf[\'settings\'][\'allow.self.registration\'] = \'true\' in your %s file.';
         $strings['LoginWithSampleAccounts'] = 'If you imported the sample data, you can log in with admin/password for admin user or user/password for basic user.';
-        $strings['InstalledVersion'] = 'You are now running version %s of LibreBooking';
         $strings['InstallUpgradeConfig'] = 'It is recommended to upgrade your config file';
         $strings['InstallationFailure'] = 'There were problems with the installation.  Please correct them and retry the installation.';
         $strings['ConfigureApplication'] = 'Configure LibreBooking';

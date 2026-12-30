@@ -29,7 +29,7 @@ class ManageConfigurationPresenter extends ActionPresenter
     private $configFilePath;
 
     /**
-     * @var string
+     * @var class-string<AbstractConfigKeys>
      */
     private $configKeyClass;
 
@@ -137,20 +137,32 @@ class ManageConfigurationPresenter extends ActionPresenter
     {
         // For plugin configs, the key might not include the section prefix
         // Check both the full key and the section.key format
-        $meta = call_user_func([$this->configKeyClass, 'findByKey'], $key);
+        $configKey = $this->configKeyClass::findByKey(key: $key);
 
         // If not found and we have a section, try without section prefix
-        if (!isset($meta) && $section) {
+        if (!isset($configKey) && $section) {
             $keyWithoutSection = str_replace("$section.", '', $key);
-            $meta = call_user_func([$this->configKeyClass, 'findByKey'], $keyWithoutSection);
+            $configKey = $this->configKeyClass::findByKey(key: $keyWithoutSection);
         }
 
-        if (!isset($meta) || $this->ShouldBeSkipped($key, $meta)) {
+        if (!isset($configKey) || $this->ShouldBeSkipped(key: $key, configKey: $configKey)) {
             return;
         }
 
-        $isPrivate = call_user_func([$this->configKeyClass, 'isPrivate'], $meta) ?? false;
-        $hasEnv = call_user_func([$this->configKeyClass, 'hasEnv'], $meta) ?? false;
+        $isPrivate = $this->configKeyClass::isPrivate(config: $configKey);
+        $hasEnv = $this->configKeyClass::hasEnv(config: $configKey);
+
+        // An environment variable overrides the file, so show the value in
+        // effect. Not for private or protected settings (passwords of
+        // plugins): the page must not carry a secret that is only in the
+        // environment.
+        if ($hasEnv && !$isPrivate && !$configKey->isProtected) {
+            $value = $this->configKeyClass::envValue(config: $configKey);
+            $converter = ConfigurationFile::DefaultConverter(config: $configKey);
+            if ($converter !== null) {
+                $value = $converter->Convert($value);
+            }
+        }
 
         // Use the key without section prefix for display
         $displayKey = $section ? str_replace("$section.", '', $key) : $key;
@@ -159,13 +171,11 @@ class ManageConfigurationPresenter extends ActionPresenter
             Key: $displayKey,
             Section: $section ?: null,
             Value: (string)$value,
-            Type: $meta->type,
-            Choices: $meta->choices ?? '',
-            Label: $meta->label ?? '',
-            Description: $meta->description ?? '',
+            configKey: $configKey,
             IsPrivate: $isPrivate,
             hasEnv: $hasEnv,
-            AllowCustom: $meta->allowCustom
+            Requires: $this->DescribeRequirements(configKey: $configKey),
+            CanonicalLookupKey: $this->configKeyClass::getCanonicalLookupKey($configKey) ?? '',
         );
 
         if ($section) {
@@ -282,14 +292,40 @@ class ManageConfigurationPresenter extends ActionPresenter
         return $mergedSettings;
     }
 
-    private function ShouldBeSkipped(string $key, ?ConfigKey $meta): bool
+    /**
+     * The requirements of a setting and, following the chain, those of its
+     * requirements, the closest first: SMTP username needs SMTP
+     * authentication, which needs the smtp mailer, which needs email.
+     *
+     * @return list<array{key: string, value: bool|string, label: string}>
+     */
+    private function DescribeRequirements(ConfigKey $configKey): array
     {
-        if ($meta === null) {
+        $requirements = [];
+        $pending = $configKey->requires;
+        while ($pending !== []) {
+            $key = array_key_first($pending);
+            $value = array_shift($pending);
+            if (isset($requirements[$key])) {
+                continue;
+            }
+            $required = $this->configKeyClass::findByKey(key: $key);
+            $lookupKey = $required === null ? $key : ($this->configKeyClass::getCanonicalLookupKey($required) ?? $key);
+            $requirements[$key] = ['key' => $lookupKey, 'value' => $value, 'label' => $required->label ?? $key];
+            $pending += $required->requires ?? [];
+        }
+
+        return array_values($requirements);
+    }
+
+    private function ShouldBeSkipped(string $key, ?ConfigKey $configKey): bool
+    {
+        if ($configKey === null) {
             Log::Debug("[CONFIG] No metadata found for key '%s'. Not skipped.", $key);
             return false;
         }
 
-        if ($meta->isHidden) {
+        if ($configKey->isHidden) {
             Log::Debug("[CONFIG] Skipping hidden config key '%s'.", $key);
             return true;
         }
@@ -446,23 +482,33 @@ class ConfigFileOption
 class ConfigSetting
 {
     public string $Name;
+    public string $Type;
+    public array|string $Choices;
+    public string $Label;
+    public string $Description;
+    public bool $AllowCustom;
 
     public function __construct(
         public string $Key,
         public ?string $Section,
         public string $Value,
-        public string $Type = 'string',
-        public array|string $Choices = '',
-        public string $Label = '',
-        public string $Description = '',
+        ?ConfigKey $configKey = null,
         public bool $IsPrivate = false,
         public bool $hasEnv = false,
-        public bool $AllowCustom = false,
+        /** @var list<array{key: string, value: bool|string, label: string}> */
+        public array $Requires = [],
+        /** The lookup key used to match requirements, including the plugin section when applicable. */
+        public string $CanonicalLookupKey = '',
     ) {
         $this->Key = trim($Key);
         $this->Section = trim($Section ?? '');
         $this->Value = trim($Value);
         $this->Name = $this->encode($this->Key) . '|' . $this->encode($this->Section);
+        $this->Type = $configKey->type ?? 'string';
+        $this->Choices = $configKey->choices ?? '';
+        $this->Label = $configKey->label ?? '';
+        $this->Description = $configKey->description ?? '';
+        $this->AllowCustom = $configKey->allowCustom ?? false;
     }
 
     public static function ParseForm($key, $value)

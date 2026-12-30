@@ -420,10 +420,17 @@ class eu_es extends en_gb
         $strings['TallScheduleDisplay'] = 'Planifikazio ikuspegi luzea erabili';
         $strings['WideScheduleDisplay'] = 'Planifikazio ikuspegi zabala erabili';
         $strings['CondensedWeekScheduleDisplay'] = 'Astea trinkotua duen planifikazio ikuspegia erabili';
-        $strings['ResourceGroupHelp1'] = 'Antolatu nahi dituzun baliabideak arrastratu.';
-        $strings['ResourceGroupHelp2'] = 'Klik egin eskuineko botoiaz baliabide taldearen izenean ekintza gehigarriak ikusteko.';
-        $strings['ResourceGroupHelp3'] = 'Arrastratu baliabideak taldeetan gehitzeko.';
-        $strings['ResourceGroupWarning'] = 'Baliabide taldeak erabiliz gero, baliabide bakoitza talde batean egon behar du. Taldekatuta ez dauden baliabideak ezin izango dira erreserbatu.';
+        $strings['ResourceGroupPurpose'] = 'Baliabide-taldeek baliabideak zuhaitz batean antolatzen dituzte, errazago aurkitzeko: erabiltzaileek egutegia eta plangintza taldeka iragazi ditzakete, eta talde oso bat erreserba bati batera gehitu. Taldeek ez dute aldatzen nork ikus edo erreserba dezakeen baliabide bat, eta inongo taldetan ez dauden baliabideak erreserbatu daitezke hala ere: baliabideen zerrendak «%s» gisa markatzen ditu.';
+        $strings['ResourceGroupHelp1'] = 'Erabili baliabide taldearen izenaren ondoko editatzeko botoia ekintza gehigarriak ikusteko.';
+        $strings['ResourceGroupHelp2'] = 'Talde bati baliabideak gehitzeko edo kentzeko, erabili taldearen editatzeko menuko baliabideak gehitzeko aukera.';
+        $strings['ResourceGroupHelp3'] = 'Talde bat beste talde baten barruan jartzeko, erabili taldearen editatzeko menuko mugitzeko aukera.';
+        $strings['SearchResources'] = 'Bilatu baliabideak';
+        $strings['NotInAnyGroup'] = 'Ez dago inongo taldetan';
+        $strings['Selected'] = 'Hautatuak';
+        $strings['NotSelected'] = 'Hautatu gabeak';
+        $strings['TopLevelGroup'] = 'Goiko maila';
+        $strings['ResourceGroupSaveError'] = 'Ezin izan da aldaketa gorde. Kargatu berriro orria baliabide-taldeak gordeta dauden bezala ikusteko.';
+        $strings['Refresh'] = 'Freskatu';
         $strings['ResourceType'] = 'Baliabide mota';
         $strings['AppliesTo'] = 'Honi aplikatzen zaio';
         $strings['UniquePerInstance'] = 'Bakarra eskabideko';
@@ -543,7 +550,6 @@ class eu_es extends en_gb
         $strings['PopulateExampleData'] = 'Eredu datuak inportatu. Kudeatzailearen kontua sortuko du: admin/password eta erabiltzaile kontu hau: user/password';
         $strings['DataWipeWarning'] = 'Oharra: honek dauden datuak ezabatuko ditu';
         $strings['RunInstallation'] = 'Instalazioa abiarazi';
-        $strings['UpgradeNotice'] = '<b>%s</b> bertsiotik <b>%s</b> bertsiora eguneratzen ari zara';
         $strings['RunUpgrade'] = 'Eguneraketa abiarazi';
         $strings['Executing'] = 'Lanean';
         $strings['StatementFailed'] = 'Errorea. Xehetasunak:';
@@ -553,7 +559,6 @@ class eu_es extends en_gb
         $strings['InstallationSuccess'] = 'Instalazioa arrakastaz burutu da!';
         $strings['RegisterAdminUser'] = 'Erregistratu zure kudeatzaile erabiltzailea. Hau beharrezkoa da ez bazenituen eredu daturik inportatu. Ziurtatu $conf[\'settings\'][\'allow.self.registration\'] = \'true\' ezarrita dagoela %s fitxategian.';
         $strings['LoginWithSampleAccounts'] = 'Eredu datuak inportatu bazenituen, saioa hasi ahal duzu admin/password erabilita kudeatzaile erabiltzaile gisa edo user/password erabiltzaile arrunt gisa.';
-        $strings['InstalledVersion'] = 'Une honetan LibreBooking-en %s bertsioa erabiltzen ari zara';
         $strings['InstallUpgradeConfig'] = 'Gomendagarria da konfigurazio fitxategia eguneratzea';
         $strings['InstallationFailure'] = 'Arazoak egon dira instalazioarekin. Mesedez, zuzendu itzazu eta saiatu berriro.';
         $strings['ConfigureApplication'] = 'LibreBooking konfiguratu';

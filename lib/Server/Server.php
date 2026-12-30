@@ -4,6 +4,13 @@ require_once(ROOT_DIR . 'lib/Server/UserSession.php');
 
 class Server
 {
+    public const sessionId = 'booked';
+
+    /** A time in the past, to expire a cookie. */
+    private const EXPIRED_COOKIE_TIME = 1;
+
+    private bool $sessionIdRenewedBySso = false;
+
     public function __construct()
     {
     }
@@ -36,35 +43,41 @@ class Server
         return null;
     }
 
-    public const sessionId = 'booked';
-
-    public function SetSession($name, $value)
+    /**
+     * Starts the session with the inactivity timeout and the cookie
+     * parameters, unless one is already active.
+     */
+    public function EnsureSessionStarted(): void
     {
-        if (!$this->IsSessionStarted()) {
-            $parts = parse_url(Configuration::Instance()->GetScriptUrl());
-            $path = isset($parts['path']) ? $parts['path'] : '';
-            $seconds = Configuration::Instance()->GetKey(ConfigKeys::INACTIVITY_TIMEOUT) * 60;
-            ini_set('session.gc_maxlifetime', $seconds);
-            session_set_cookie_params(0, $path);
-            @session_unset();
-            @session_destroy();
-            @session_start();
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            return;
         }
 
-        $_SESSION[self::sessionId][$name] = $value;
+        $seconds = Configuration::Instance()->GetKey(configDef: ConfigKeys::INACTIVITY_TIMEOUT, converter: new IntConverter()) * 60;
+        ini_set(option: 'session.gc_maxlifetime', value: $seconds);
+        session_set_cookie_params($this->GetSessionCookieParams());
+        @session_start();
+    }
+
+    /**
+     * @return array{lifetime: int, path: string, secure: bool, httponly: bool}
+     */
+    public function GetSessionCookieParams(): array
+    {
+        $parts = parse_url(Configuration::Instance()->GetScriptUrl());
+
+        return [
+            'lifetime' => 0,
+            'path' => $parts['path'] ?? '',
+            'secure' => $this->GetIsHttps(),
+            'httponly' => true,
+        ];
     }
 
     public function GetSession($name)
     {
-        if (!$this->IsSessionStarted() && PHP_SAPI !== 'cli') {
-            $parts = parse_url(Configuration::Instance()->GetScriptUrl());
-            $path = isset($parts['path']) ? $parts['path'] : '';
-            $seconds = Configuration::Instance()->GetKey(ConfigKeys::INACTIVITY_TIMEOUT, new IntConverter()) * 60;
-            ini_set('session.gc_maxlifetime', $seconds);
-            session_set_cookie_params(0, $path);
-            @session_unset();
-            @session_destroy();
-            @session_start();
+        if (PHP_SAPI !== 'cli') {
+            $this->EnsureSessionStarted();
         }
         if (isset($_SESSION[self::sessionId][$name])) {
             return $_SESSION[self::sessionId][$name];
@@ -72,26 +85,94 @@ class Server
         return null;
     }
 
-    public function EndSession($name)
+    public function SetSession($name, $value)
     {
-        $this->SetSession($name, null);
-        @session_unset();
-        @session_destroy();
+        $this->EnsureSessionStarted();
+
+        $_SESSION[self::sessionId][$name] = $value;
     }
 
     /**
-     * @return bool
+     * @return UserSession
      */
-    private function IsSessionStarted()
+    public function GetUserSession()
     {
-        if (php_sapi_name() !== 'cli') {
-            if (version_compare(phpversion(), '5.4.0', '>=')) {
-                return session_status() === PHP_SESSION_ACTIVE ? true : false;
-            } else {
-                return session_id() === '' ? false : true;
-            }
+        $userSession = $this->GetSession(SessionKeys::USER_SESSION);
+
+        if (empty($userSession)) {
+            return new NullUserSession();
         }
-        return false;
+
+        if ($userSession instanceof UserSession) {
+            return $userSession;
+        }
+
+        // Fail closed for unexpected session payloads instead of coercing them
+        // into authenticated UserSession instances.
+        return new NullUserSession();
+    }
+
+    /**
+     * @param $userSession UserSession
+     * @return void
+     */
+    public function SetUserSession($userSession)
+    {
+        $this->SetSession(name: SessionKeys::USER_SESSION, value: $userSession);
+    }
+
+    /**
+     * Renews the session id, dropping the old one, so an id known before
+     * sign-in is not valid afterwards. Deleting the old session at once can
+     * make a request still in flight with the old id lose its session; that
+     * is accepted, the old id must not stay valid.
+     *
+     * @return bool false if the id could not be renewed
+     */
+    public function RegenerateSessionId(): bool
+    {
+        $this->EnsureSessionStarted();
+
+        return session_regenerate_id(delete_old_session: true);
+    }
+
+    /**
+     * Records that single sign-on already renewed the session id in this
+     * request. Kept on the instance, not in the session, so it cannot
+     * outlive the request.
+     */
+    public function MarkSessionIdRenewedBySso(): void
+    {
+        $this->sessionIdRenewedBySso = true;
+    }
+
+    /**
+     * Returns whether single sign-on renewed the session id in this request,
+     * and clears the flag.
+     */
+    public function TakeSessionIdRenewedBySso(): bool
+    {
+        $renewed = $this->sessionIdRenewedBySso;
+        $this->sessionIdRenewedBySso = false;
+
+        return $renewed;
+    }
+
+    public function EndSession($name)
+    {
+        $this->SetSession(name: $name, value: null);
+        // Read before the session is destroyed: the cookie must be expired
+        // with the same name, path and flags it was set with.
+        $params = session_get_cookie_params();
+        $cookieName = session_name();
+        @session_unset();
+        @session_destroy();
+
+        if (PHP_SAPI !== 'cli' && !headers_sent()) {
+            unset($params['lifetime']);
+            $params['expires'] = self::EXPIRED_COOKIE_TIME;
+            setcookie(name: $cookieName, value: '', expires_or_options: $params);
+        }
     }
 
     /**
@@ -222,35 +303,6 @@ class Server
     }
 
     /**
-     * @return UserSession
-     */
-    public function GetUserSession()
-    {
-        $userSession = $this->GetSession(SessionKeys::USER_SESSION);
-
-        if (empty($userSession)) {
-            return new NullUserSession();
-        }
-
-        if ($userSession instanceof UserSession) {
-            return $userSession;
-        }
-
-        // Fail closed for unexpected session payloads instead of coercing them
-        // into authenticated UserSession instances.
-        return new NullUserSession();
-    }
-
-    /**
-     * @param $userSession UserSession
-     * @return void
-     */
-    public function SetUserSession($userSession)
-    {
-        $this->SetSession(SessionKeys::USER_SESSION, $userSession);
-    }
-
-    /**
      * @return string
      */
     public function GetRequestMethod()
@@ -288,12 +340,26 @@ class Server
     }
 
     /**
+     * True for HTTPS and behind a proxy that terminated TLS: the HTTPS
+     * header is set and not off or 0, the first value of X-Forwarded-Proto is
+     * https, or X-Forwarded-Ssl is on. The proxy headers are trusted
+     * because they only make the session cookie stricter (Secure); a client
+     * that forges them changes only its own request. The result
+     * also decides the scheme of a protocol-relative script.url, see
+     * Configuration::GetScriptUrl() and ScriptUrlSuggestion. It is not
+     * taken from script.url: a browser drops a Secure cookie received over
+     * plain http.
+     *
      * @return bool
      */
     public function GetIsHttps()
     {
-        $isHttps = $this->GetHeader('HTTPS');
-        return $isHttps == 'on';
+        $https = $this->GetHeader(headerCode: 'HTTPS');
+        $forwardedProto = explode(separator: ',', string: $this->GetHeader(headerCode: 'HTTP_X_FORWARDED_PROTO'))[0];
+
+        return !in_array(needle: strtolower($https), haystack: ['', '0', 'off'], strict: true)
+            || strtolower(trim($forwardedProto)) === 'https'
+            || strtolower($this->GetHeader(headerCode: 'HTTP_X_FORWARDED_SSL')) === 'on';
     }
 
     /**

@@ -470,10 +470,16 @@ class sv_sv extends en_gb
         $strings['TallScheduleDisplay'] = 'Använd hög visning av schemat';
         $strings['WideScheduleDisplay'] = 'Använd bred visning av schemat';
         $strings['CondensedWeekScheduleDisplay'] = 'Använd komprimerad veckovisning av schemat';
-        $strings['ResourceGroupHelp1'] = 'Dra och släpp resursgrupper för att ändra ordningen.';
-        $strings['ResourceGroupHelp2'] = 'Högerklicka på ett gruppnamn för fler åtgärder.';
-        $strings['ResourceGroupHelp3'] = 'Dra och släpp resurser för att lägga till dem i grupper.';
-        $strings['ResourceGroupWarning'] = 'Om resursgrupper används måste varje resurs tillhöra minst en grupp. Resurser som inte tillhör någon grupp går inte att boka.';
+        $strings['ResourceGroupPurpose'] = 'Resursgrupper ordnar resurserna i ett träd så att de blir lättare att hitta: användare kan filtrera schemat och kalendern efter grupp och lägga till en hel grupp i en bokning på en gång. Grupper ändrar inte vem som kan se eller boka en resurs, och resurser som inte finns i någon grupp kan fortfarande bokas: resurslistan markerar dem med ”%s”.';
+        $strings['ResourceGroupHelp1'] = 'Använd redigeringsknappen bredvid ett resursgruppnamn för fler åtgärder.';
+        $strings['ResourceGroupHelp2'] = 'Använd lägg till resurser i gruppens redigeringsmeny för att lägga till eller ta bort resurser i en grupp.';
+        $strings['ResourceGroupHelp3'] = 'Använd flytta i gruppens redigeringsmeny för att placera en grupp i en annan grupp.';
+        $strings['SearchResources'] = 'Sök resurser';
+        $strings['NotInAnyGroup'] = 'Inte i någon grupp';
+        $strings['Selected'] = 'Valda';
+        $strings['NotSelected'] = 'Ej valda';
+        $strings['TopLevelGroup'] = 'Översta nivån';
+        $strings['ResourceGroupSaveError'] = 'Ändringen kunde inte sparas. Läs in sidan igen för att se resursgrupperna som de är sparade.';
         $strings['ResourceType'] = 'Resurstyp';
         $strings['AppliesTo'] = 'Gäller för';
         $strings['UniquePerInstance'] = 'Unik per tillfälle';
@@ -828,7 +834,6 @@ class sv_sv extends en_gb
         $strings['PopulateLargeExampleData'] = 'Importera även omfattande exempeldata. Lägger till fler användare, resurser, grupper och bokningar för realistisk testning';
         $strings['DataWipeWarning'] = 'Varning: detta raderar all befintlig data';
         $strings['RunInstallation'] = 'Kör installationen';
-        $strings['UpgradeNotice'] = 'Du uppgraderar från version <b>%s</b> till version <b>%s</b>';
         $strings['RunUpgrade'] = 'Kör uppgraderingen';
         $strings['Executing'] = 'Kör';
         $strings['StatementFailed'] = 'Misslyckades. Detaljer:';
@@ -838,7 +843,6 @@ class sv_sv extends en_gb
         $strings['InstallationSuccess'] = 'Installationen är klar!';
         $strings['RegisterAdminUser'] = 'Registrera din administratörsanvändare. Detta krävs om du inte importerade exempeldata. Kontrollera att $conf[\'settings\'][\'allow.self.registration\'] = \'true\' i filen %s.';
         $strings['LoginWithSampleAccounts'] = 'Om du importerade exempeldata kan du logga in med admin/password som administratör eller user/password som vanlig användare.';
-        $strings['InstalledVersion'] = 'Du kör nu version %s av LibreBooking';
         $strings['InstallUpgradeConfig'] = 'Vi rekommenderar att du uppgraderar din konfigurationsfil';
         $strings['InstallationFailure'] = 'Det uppstod problem under installationen. Åtgärda dem och försök installera igen.';
         $strings['ConfigureApplication'] = 'Konfigurera LibreBooking';

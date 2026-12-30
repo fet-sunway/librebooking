@@ -110,6 +110,23 @@ interface IInstallPage
     public function ShowUpToDate($showUpToDateMessage);
 
     /**
+     * The database is older than this release upgrades from.
+     *
+     * @param string $minimumVersion the oldest schema version that can be upgraded
+     */
+    public function ShowSchemaTooOld(string $minimumVersion): void;
+
+    /**
+     * The database has tables, but no recorded schema version.
+     */
+    public function ShowSchemaVersionUnknown(): void;
+
+    /**
+     * An installation or upgrade was submitted without a database user.
+     */
+    public function ShowDatabaseUserRequired(): void;
+
+    /**
      * @param string $currentScriptUrl
      * @param string $suggestedScriptUrl
      */
@@ -204,14 +221,18 @@ class InstallPage extends Page implements IInstallPage
         return !empty($run_upgrade);
     }
 
-    public function GetInstallUser()
+    public function GetInstallUser(): string
     {
-        return $this->GetForm(FormKeys::INSTALL_DB_USER);
+        $user = $this->GetForm(FormKeys::INSTALL_DB_USER);
+
+        return is_string($user) ? $user : '';
     }
 
-    public function GetInstallUserPassword()
+    public function GetInstallUserPassword(): string
     {
-        return strval($this->GetRawForm(FormKeys::INSTALL_DB_PASSWORD));
+        $password = $this->GetRawForm(FormKeys::INSTALL_DB_PASSWORD);
+
+        return is_string($password) ? $password : '';
     }
 
     public function GetShouldCreateDatabase()
@@ -244,14 +265,23 @@ class InstallPage extends Page implements IInstallPage
     public function SetInstallResults($results): void
     {
         $failure = false;
+        $optionalFailure = false;
         foreach ($results as $result) {
-            if (!$result->WasSuccessful()) {
+            if ($result->WasSuccessful()) {
+                continue;
+            }
+
+            if ($result->IsOptional()) {
+                $optionalFailure = true;
+            } else {
                 $failure = true;
             }
         }
         // Set installation status
         $this->Set('InstallCompletedSuccessfully', !$failure);
         $this->Set('InstallFailed', $failure);
+        // The application is installed, so the page must not ask for another attempt.
+        $this->Set(var: 'SampleDataIncomplete', value: !$failure && $optionalFailure);
         $this->Set('installresults', $results);
     }
 
@@ -313,5 +343,21 @@ class InstallPage extends Page implements IInstallPage
     public function ShowUpToDate($showUpToDateMessage)
     {
         $this->Set('ShowUpToDateMessage', $showUpToDateMessage);
+    }
+
+    public function ShowSchemaTooOld(string $minimumVersion): void
+    {
+        $this->Set(var: 'MinimumSchemaVersion', value: $minimumVersion);
+        $this->Set(var: 'ShowSchemaTooOld', value: true);
+    }
+
+    public function ShowSchemaVersionUnknown(): void
+    {
+        $this->Set(var: 'ShowSchemaVersionUnknown', value: true);
+    }
+
+    public function ShowDatabaseUserRequired(): void
+    {
+        $this->Set(var: 'ShowDatabaseUserRequired', value: true);
     }
 }

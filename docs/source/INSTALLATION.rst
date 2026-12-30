@@ -3,7 +3,7 @@ LibreBooking Installation
 
 .. note::
    For users without web hosting service or existing environment, packages like
-   `XAMMP <http://www.apachefriends.org/en/index.html>`__ or `WampServer
+   `XAMMP <https://www.apachefriends.org/>`__ or `WampServer
    <http://www.wampserver.com/en/>`__ can help you get set up quickly.
 
 Fresh Installation
@@ -207,6 +207,28 @@ the LibreBooking database. If that existing password differs from the one
 in ``config.php``, the installer stops before it creates any tables. Correct
 one of the two and run the installation again.
 
+The installer creates the tables, loads the initial data and then applies the
+database upgrades. It stops at the first script that fails and runs nothing
+after it. What to do next depends on where it stopped, and the installer says
+which of the two it is:
+
+-  **While creating the tables or loading the initial data.** No schema
+   version is recorded, so the upgrade is not offered. Correct the problem,
+   remove the tables that were created, and run the installation again.
+-  **In an upgrade script.** The tables and the initial data are in place and
+   the database records the schema version it reached. Either correct the
+   problem and run the upgrade, which finishes the installation, or remove
+   the tables and run the installation again.
+
+If you leave the tables of the first case in place, the install page says
+that the schema version cannot be determined and offers nothing, because it
+cannot tell them from an installation that lost its version history (see
+`Database`_ under "Upgrading").
+
+The sample data is the exception: when only the sample data fails to load,
+LibreBooking is installed and usable, and the installer says that the sample
+data is incomplete.
+
 .. note::
    Some may see directory permission issues displayed on the page.
    The web server must have write access to ``/librebooking/tpl_c`` and
@@ -225,10 +247,10 @@ Manual Database Setup
 | The following SQL files are available:
 | - ``create-db.sql`` - Creates the database
 | - ``create-user.sql`` - Creates the database user (optional)
-| - ``create-schema.sql`` - Creates base table structure
+| - ``create-schema.sql`` - Creates the base table structure
+| - ``create-data.sql`` - Inserts the initial application data
 | - ``database_schema/upgrades/*/schema.sql`` - Database schema upgrades
 | - ``database_schema/upgrades/*/data.sql`` - Database data upgrades
-| - ``create-data.sql`` - Inserts initial application data
 | - ``sample-data-utf8.sql`` - Sample data for testing (optional)
 | - ``sample-data-large-utf8.sql`` - Larger sample dataset with 150 resources,
 |   20 users, 9 groups, etc. (optional, requires ``sample-data-utf8.sql`` first)
@@ -240,15 +262,32 @@ Manual Database Setup
    The automated installer (Web/install) follows this sequence:
 
    1. ``create-schema.sql`` - Base table structure
-   2. All upgrade scripts in ``database_schema/upgrades/`` (in version order)
-   3. ``create-data.sql`` - Initial data (depends on upgraded schema)
+   2. ``create-data.sql`` - Initial data
+   3. All upgrade scripts in ``database_schema/upgrades/``, in version order;
+      for each version ``schema.sql`` first and then ``data.sql``
    4. ``sample-data-utf8.sql`` (optional) - Sample data for testing
    5. ``sample-data-large-utf8.sql`` (optional) - Larger sample dataset;
       must be loaded after ``sample-data-utf8.sql``
 
-   **Warning:** Simply running create-schema.sql followed by create-data.sql will fail
-   because create-data.sql expects the fully upgraded schema including all modifications
-   from the upgrade scripts.
+.. _importing-sql-files:
+
+.. warning::
+   **Importing from the command line**
+
+   Import a file like this, so that the import stops at the first error:
+
+   .. code-block:: bash
+
+      mysql -u USER -p DATABASE < database_schema/create-schema.sql
+
+   -  Do not use ``--force``.
+   -  Do not use ``source`` in an interactive session, unless the client was
+      started with ``--abort-source-on-error``.
+   -  Do not import the ``data.sql`` of an upgrade when its ``schema.sql``
+      reported an error.
+
+   The data script of an upgrade records its schema version. An import that
+   carries on after an error records a version for changes that were not made.
 
 | Import the SQL files in the following order (we recommend
   `phpMyAdmin <https://www.phpmyadmin.net/>`__):
@@ -283,18 +322,18 @@ file.
 | Click the SQL tab at the top of the page.
 | Import ``/database_schema/create-schema.sql`` to librebooking (or
   whatever database name was used in the creation process)
-| Import all upgrade scripts from ``/database_schema/upgrades/`` in version order.
-  For each version directory (2.1, 2.2, 2.3, etc.), import first the ``schema.sql``
-  then the ``data.sql`` file if they exist.
 | Import ``/database_schema/create-data.sql`` to librebooking (or
   whatever database name was used in the creation process)
+| Import all upgrade scripts from ``/database_schema/upgrades/`` in version order.
+  For each version directory (2.9, 3.0, 4.0, etc.), import first the ``schema.sql``
+  then the ``data.sql`` file.
 
 | If you have database creation privileges in MySQL
 | Open ``/database_schema/create-db.sql`` to create the database
 | Import ``/database_schema/create-schema.sql`` to create the table structure
-| Import all upgrade scripts from ``/database_schema/upgrades/`` in version order.
-  For each version directory, import ``schema.sql`` then ``data.sql`` if they exist.
 | Import ``/database_schema/create-data.sql`` to populate initial data
+| Import all upgrade scripts from ``/database_schema/upgrades/`` in version order.
+  For each version directory, import ``schema.sql`` then ``data.sql``.
 | Optionally - import ``/database_schema/sample-data-utf8.sql`` to add
   sample application data (this will create 2 test users: admin/password
   and user/password for testing your installation).
@@ -303,11 +342,52 @@ file.
   must be loaded after ``sample-data-utf8.sql``.
 
 A helper script ``database_schema/setup-database.sh`` is provided that
-automates all of the above steps and optionally loads sample data:
+automates all of the above steps and optionally loads sample data. It erases
+any existing database of the same name, and works with either the ``mariadb``
+or the ``mysql`` client:
 
 .. code-block:: bash
 
    ./database_schema/setup-database.sh
+
+With no options the script connects as ``root`` through the local socket,
+asks for confirmation and asks whether to load sample data. The connection is
+set with environment variables:
+
+``DB_NAME``
+  Database name. Default: ``librebooking``.
+
+``DB_HOST``
+  Database host. Default: the local socket, or ``127.0.0.1`` when ``DB_PORT``
+  is set.
+
+``DB_PORT``
+  Database port. When it is set the connection uses TCP, also for the host
+  ``localhost``. Default: the default of the client.
+
+``DB_USER``
+  Database user, which needs the privileges to drop and create the database.
+  Default: ``root``.
+
+``DB_PASSWORD``
+  Database password. An empty value means no password. Default: not set,
+  which leaves a ``MYSQL_PWD`` of the caller in effect. A password in an
+  option file of the client, such as ``~/.my.cnf``, takes precedence over
+  ``DB_PASSWORD``.
+
+To run the script unattended, for example from a CI job, pass ``--yes``. It
+then asks nothing and loads no sample data, and exits with a non-zero status
+when a step fails:
+
+.. code-block:: bash
+
+   DB_HOST=127.0.0.1 DB_PORT=3306 DB_USER=root DB_PASSWORD=secret \
+       ./database_schema/setup-database.sh --yes
+
+``--sample-data=none``, ``--sample-data=small`` or ``--sample-data=large``
+selects the sample data without asking, and ``--sample-data-file=FILE`` loads
+the SQL file ``FILE`` in its place. The script only needs the files of the
+``database_schema`` directory. Run it with ``--help`` for a summary.
 
 .. _background-jobs:
 
@@ -417,62 +497,6 @@ Available options:
 
 You are done. Try to load the application at (eg.
 http://yourhostname/librebooking/Web/).
-
-Building from Source
----------------------
-
-If you want to build LibreBooking from source code, the project includes a
-Phing build configuration.
-
-Prerequisites
-~~~~~~~~~~~~~
-
--  PHP
--  `Phing <https://www.phing.info/>`__ build tool
--  Composer for PHP dependencies
-
-Build Process
-~~~~~~~~~~~~~
-
-The build process is configured in ``build.xml``. It only packages the
-application; it does not set up or upgrade a database. To set up a fresh
-database see `Manual Database Setup`_, and to upgrade an existing one see
-`Upgrading`_.
-
-**Package Creation:**
-
-.. code-block:: bash
-
-   # Create a distribution package
-   phing package
-
-The packaging process will:
-
--  Create a clean staging directory
--  Copy application files while excluding development artifacts
--  Combine database schema files
--  Create a distribution ZIP file
--  Generate a build bundle in ``build/bundle/``
-
-**Files Excluded from Package:**
-
-The build process automatically excludes development files:
-
--  Configuration files (``config.php``, ``*.config.php``)
--  User uploads and temporary files
--  Development tools and IDE files
--  Testing files and documentation
--  Version control files
--  Build artifacts
-
-**Database File Combination:**
-
-The build process creates optimized database installation files by combining:
-
--  ``create-schema.sql`` - Table structure
--  ``create-data.sql`` - Initial data
-
-This creates consolidated installation files for easier deployment.
 
 Docker Installation (Recommended)
 ----------------------------------
@@ -720,6 +744,64 @@ Database
 After the application files have been upgraded you will need to upgrade
 the database.
 
+This release upgrades a database from schema version 2.8 or later. That is
+the schema of Booked Scheduler 2.8.2 (June 2020) and later, and every
+LibreBooking release uses it or a later one. The schema version is separate
+from the LibreBooking release number; `Manual Database Upgrade`_ shows how to
+read it.
+
+The install page (``/Web/install``) shows the schema version that this release
+needs and the schema version of the database, and offers the upgrade when the
+database is behind. The releases that need each schema version are:
+
+============== =====================
+Schema version LibreBooking releases
+============== =====================
+2.8            2.8.x
+3.0            3.0.0 to 4.0.0
+4.0            4.1.0 to 8.0.0
+4.1            releases after 8.0.0
+============== =====================
+
+The automatic upgrade runs nothing when the schema version is older than
+2.8, or when it cannot be read because the ``dbversion`` table is missing or
+empty. What to do depends on which of the two it is:
+
+-  **The schema version is older than 2.8.** First upgrade the database with
+   LibreBooking 8.0 and then with this release. If an earlier upgrade of that
+   database is known to have stopped part-way, restore it from a backup
+   before you start: LibreBooking 8.0 can record a half-applied upgrade to
+   schema 2.2 as complete.
+-  **The** ``dbversion`` **table is missing or empty.** The installer cannot
+   tell which of two cases this is, so it changes nothing and leaves the
+   choice to you:
+
+   -  *A new installation that failed* while it created the tables or loaded
+      the initial data. Remove the tables and run the installation again.
+   -  *An existing installation that lost its version history.* Keep the
+      database. Do not run an upgrade with any release, including
+      LibreBooking 8.0: without the table an older release treats the
+      database as schema 2.0 and runs every upgrade script again, and some of
+      those scripts drop and recreate tables. Restore the ``dbversion`` table
+      from a backup. If there is no backup, work out the schema version by
+      comparing the tables with the upgrade scripts before you enter it by
+      hand. The rows only record which upgrades were run: entering them does
+      not repair a database whose tables are incomplete.
+
+The automatic upgrade stops at the first script that fails and runs nothing
+after it. A schema version is recorded only when its scripts have completed.
+Correct the problem and run the upgrade again: it continues from the schema
+version that is recorded in the database.
+
+If the 4.1 upgrade fails with a "Duplicate entry" error for
+``payment_configuration``, that table was not changed. Back up the table,
+remove the duplicate rows as follows, and run the upgrade again:
+
+- If the table has a ``credit_count`` column, keep one row for each credit
+  count. Leave a row alone when no other row has its credit count.
+- If the table has no ``credit_count`` column, keep a single row. The upgrade
+  gives every row a credit count of 1.
+
 Automatical Database Upgrade
 ''''''''''''''''''''''''''''
 
@@ -732,7 +814,7 @@ Manual Database Upgrade
 '''''''''''''''''''''''
 
 The upgrade scripts are located in ``librebooking/database_schema/upgrades/``,
-with one subdirectory per database schema version (``2.1``, ``2.2``, and so
+with one subdirectory per database schema version (``2.9``, ``3.0``, and so
 on). The schema version is separate from the LibreBooking release number.
 
 To find the schema version of your database, run:
@@ -741,36 +823,23 @@ To find the schema version of your database, run:
 
    SELECT MAX(version_number) FROM dbversion;
 
-Two very old installations need care when reading the result:
-
--  If the ``dbversion`` table does not exist, the database is at version 2.0.
--  If the query returns 2.1 but a ``custom_attributes`` table already exists,
-   the database is really at version 2.2. The original 2.2 upgrade did not
-   record its version number. Do **not** import the 2.2 scripts again: they
-   drop and recreate the custom attribute tables, which deletes their data.
-   Use the automatic upgrade instead, which detects this case, or start from
-   version 2.3.
+If the result is lower than 2.8, or the ``dbversion`` table is missing or
+empty, do not import any script. The two cases need different handling, which
+is described under `Database`_ above.
 
 Import the scripts for every version higher than that one, in ascending
 version order (we recommend `adminer <https://www.adminer.org/>`__ for this).
-Which files to import depends on how you obtained LibreBooking:
+From each version subdirectory, import ``schema.sql`` first and then
+``data.sql``.
 
--  **Release package (ZIP):** each version subdirectory contains a combined
-   ``upgrade.sql``. Import that file.
--  **Source checkout (git):** there is no ``upgrade.sql``. Import
-   ``schema.sql`` first and then ``data.sql`` from each version subdirectory.
-
-For example, if your database is at version 2.0 and the scripts go up to 2.2,
-a release package needs
-``librebooking/database_schema/upgrades/2.1/upgrade.sql`` and then
-``librebooking/database_schema/upgrades/2.2/upgrade.sql``. From a source
-checkout, import ``upgrades/2.1/schema.sql``, ``upgrades/2.1/data.sql``,
-``upgrades/2.2/schema.sql`` and ``upgrades/2.2/data.sql``, in that order.
+For example, if your database is at version 2.8 and the scripts go up to 3.0,
+import ``upgrades/2.9/schema.sql``, ``upgrades/2.9/data.sql``,
+``upgrades/3.0/schema.sql`` and ``upgrades/3.0/data.sql``, in that order.
 
 .. warning::
    Back up your database first, and only import versions that have not been
-   applied yet. Most upgrade scripts are not safe to run twice, and some of
-   the older ones drop and recreate tables.
+   applied yet. From the command line, import each file as described under
+   :ref:`Importing from the command line <importing-sql-files>`.
 
 Migrating from version 1.2
 ~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -456,10 +456,17 @@ class cz extends en_us
         $strings['TallScheduleDisplay'] = 'Použít zobrazení na výšku';
         $strings['WideScheduleDisplay'] = 'Použít zobrazení na šířku';
         $strings['CondensedWeekScheduleDisplay'] = 'Použít zkrácené týdenní zobrazení';
-        $strings['ResourceGroupHelp1'] = 'Použijte metodu Drag and drop pro přemístění skupiny zdrojů.';
-        $strings['ResourceGroupHelp2'] = 'Pro další akce Klikněte pravým tlačítkem na název zdroje skupiny.';
-        $strings['ResourceGroupHelp3'] = 'Pro přidání droje do skupiny Použijte metodu Drag and drop.';
-        $strings['ResourceGroupWarning'] = 'Pokud používáte skupiny zdroje, každý zdroj musí být přiřazen nejméně jedné skupině. Nepřiřazené zdroje nebude možné rezervovat.';
+        $strings['ResourceGroupPurpose'] = 'Skupiny prostředků uspořádají prostředky do stromu, aby se snáze hledaly: uživatelé mohou filtrovat rozvrh a kalendář podle skupiny a přidat do rezervace celou skupinu najednou. Skupiny nemění, kdo může prostředek vidět nebo rezervovat, a prostředky, které nejsou v žádné skupině, lze stále rezervovat; v seznamu prostředků jsou označeny „%s“.';
+        $strings['ResourceGroupHelp1'] = 'Pro další akce použijte tlačítko úprav vedle názvu skupiny zdrojů.';
+        $strings['ResourceGroupHelp2'] = 'Chcete-li do skupiny přidat zdroje nebo je z ní odebrat, použijte v nabídce úprav skupiny možnost přidání zdrojů.';
+        $strings['ResourceGroupHelp3'] = 'Chcete-li skupinu přesunout do jiné skupiny, použijte v nabídce úprav skupiny možnost přesunutí.';
+        $strings['SearchResources'] = 'Hledat prostředky';
+        $strings['NotInAnyGroup'] = 'Není v žádné skupině';
+        $strings['Selected'] = 'Vybrané';
+        $strings['NotSelected'] = 'Nevybrané';
+        $strings['TopLevelGroup'] = 'Nejvyšší úroveň';
+        $strings['ResourceGroupSaveError'] = 'Změnu se nepodařilo uložit. Načtěte stránku znovu, abyste viděli skupiny prostředků tak, jak jsou uloženy.';
+        $strings['Refresh'] = 'Obnovit';
         $strings['ResourceType'] = 'Typ zdroje';
         $strings['AppliesTo'] = 'Použít na';
         $strings['UniquePerInstance'] = 'Unikátní ke každému';
@@ -618,7 +625,6 @@ class cz extends en_us
         $strings['PopulateExampleData'] = 'Importovat vzorová data. Vytvoří administrátorský účet: admin/password a uživatelský účet: user/password';
         $strings['DataWipeWarning'] = 'Varování: Tato akce smaže veškerá data';
         $strings['RunInstallation'] = 'Spustit instalaci';
-        $strings['UpgradeNotice'] = 'Aktualizujete z verze <b>%s</b> na verzi <b>%s</b>';
         $strings['RunUpgrade'] = 'Spustit aktualizaci';
         $strings['Executing'] = 'Provádí se';
         $strings['StatementFailed'] = 'Dotaz selhal. Podrobnosti:';
@@ -628,7 +634,6 @@ class cz extends en_us
         $strings['InstallationSuccess'] = 'Instalace byla úspěšně dokončena!';
         $strings['RegisterAdminUser'] = 'Zaregistrujte si administrátorského uživatele, pokud jste neimportovali vzorová data. Ověřte že $conf[\'settings\'][\'allow.self.registration\'] = \'true\' v souboru %s.';
         $strings['LoginWithSampleAccounts'] = 'Pokud jste importovali vzorová data, přihlašte se s administrátorským pověřením admin/password nebo uživatelským pověřením user/password.';
-        $strings['InstalledVersion'] = 'Nainstalovaná verze LibreBooking je %s';
         $strings['InstallUpgradeConfig'] = 'Doporučujeme aktualizovat váš konfigurační soubor';
         $strings['InstallationFailure'] = 'Vyskytly se problémy během instalace. Prosím opravte je a zkuste instalaci spustit znovu.';
         $strings['ConfigureApplication'] = 'Nastavit LibreBooking';

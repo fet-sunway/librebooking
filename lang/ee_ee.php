@@ -427,10 +427,17 @@ class ee_ee extends en_gb
         $strings['TallScheduleDisplay'] = 'Use the tall schedule display';
         $strings['WideScheduleDisplay'] = 'Use the wide schedule display';
         $strings['CondensedWeekScheduleDisplay'] = 'Use condensed week schedule display';
-        $strings['ResourceGroupHelp1'] = 'Drag and drop resource groups to reorganize.';
-        $strings['ResourceGroupHelp2'] = 'Right click a resource group name for additional actions.';
-        $strings['ResourceGroupHelp3'] = 'Drag and drop resources to add them to groups.';
-        $strings['ResourceGroupWarning'] = 'If using resource groups, each resource must be assigned to at least one group. Unassigned resources will not be able to be reserved.';
+        $strings['ResourceGroupPurpose'] = 'Väljakugrupid korraldavad väljakud puusse, et neid oleks lihtsam leida: kasutajad saavad ajakava ja kalendrit grupi järgi filtreerida ning lisada broneeringule korraga terve grupi. Grupid ei muuda seda, kes saab väljakut näha või broneerida, ja väljakuid, mis pole üheski grupis, saab endiselt broneerida: väljakute loendis on need märgitud „%s“.';
+        $strings['ResourceGroupHelp1'] = 'Lisatoimingute jaoks kasuta väljakugrupi nime kõrval olevat muutmisnuppu.';
+        $strings['ResourceGroupHelp2'] = 'Väljakute lisamiseks gruppi või sealt eemaldamiseks kasuta grupi muutmismenüüs väljakute lisamise valikut.';
+        $strings['ResourceGroupHelp3'] = 'Grupi paigutamiseks teise gruppi kasuta grupi muutmismenüüs liigutamise valikut.';
+        $strings['SearchResources'] = 'Otsi väljakuid';
+        $strings['NotInAnyGroup'] = 'Pole üheski grupis';
+        $strings['Selected'] = 'Valitud';
+        $strings['NotSelected'] = 'Valimata';
+        $strings['TopLevelGroup'] = 'Ülemine tase';
+        $strings['ResourceGroupSaveError'] = 'Muudatust ei õnnestunud salvestada. Laadi leht uuesti, et näha väljakugruppe nii, nagu need on salvestatud.';
+        $strings['Refresh'] = 'Värskenda';
         $strings['ResourceType'] = 'Resource Type';
         $strings['AppliesTo'] = 'Applies To';
         $strings['UniquePerInstance'] = 'Unique Per Instance';
@@ -579,7 +586,6 @@ class ee_ee extends en_gb
         $strings['PopulateExampleData'] = 'Import sample data. Creates admin account: admin/password and user account: user/password';
         $strings['DataWipeWarning'] = 'Warning: This will delete any existing data';
         $strings['RunInstallation'] = 'Run Installation';
-        $strings['UpgradeNotice'] = 'You are upgrading from version <b>%s</b> to version <b>%s</b>';
         $strings['RunUpgrade'] = 'Run Upgrade';
         $strings['Executing'] = 'Executing';
         $strings['StatementFailed'] = 'Failed. Details:';
@@ -589,7 +595,6 @@ class ee_ee extends en_gb
         $strings['InstallationSuccess'] = 'Installation completed successfully!';
         $strings['RegisterAdminUser'] = 'Register your admin user. This is required if you did not import the sample data. Ensure that $conf[\'settings\'][\'allow.self.registration\'] = \'true\' in your %s file.';
         $strings['LoginWithSampleAccounts'] = 'If you imported the sample data, you can log in with admin/password for admin user or user/password for basic user.';
-        $strings['InstalledVersion'] = 'You are now running version %s of LibreBooking';
         $strings['InstallUpgradeConfig'] = 'It is recommended to upgrade your config file';
         $strings['InstallationFailure'] = 'There were problems with the installation.  Please correct them and retry the installation.';
         $strings['ConfigureApplication'] = 'Configure LibreBooking';

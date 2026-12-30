@@ -429,10 +429,16 @@ class lt extends en_gb
         $strings['TallScheduleDisplay'] = 'Use the tall schedule display';
         $strings['WideScheduleDisplay'] = 'Use the wide schedule display';
         $strings['CondensedWeekScheduleDisplay'] = 'Use condensed week schedule display';
-        $strings['ResourceGroupHelp1'] = 'Drag and drop resource groups to reorganize.';
-        $strings['ResourceGroupHelp2'] = 'Right click a resource group name for additional actions.';
-        $strings['ResourceGroupHelp3'] = 'Drag and drop resources to add them to groups.';
-        $strings['ResourceGroupWarning'] = 'If using resource groups, each resource must be assigned to at least one group. Unassigned resources will not be able to be reserved.';
+        $strings['ResourceGroupPurpose'] = 'Resursų grupės sudeda resursus į medį, kad juos būtų lengviau rasti: naudotojai gali filtruoti tvarkaraštį ir kalendorių pagal grupę ir į rezervaciją iš karto įtraukti visą grupę. Grupės nekeičia, kas gali matyti ar rezervuoti resursą, o resursus, kurie nėra jokioje grupėje, vis tiek galima rezervuoti: resursų sąraše jie pažymėti „%s“.';
+        $strings['ResourceGroupHelp1'] = 'Papildomiems veiksmams naudokite redagavimo mygtuką šalia resursų grupės pavadinimo.';
+        $strings['ResourceGroupHelp2'] = 'Norėdami pridėti resursų į grupę arba juos iš jos pašalinti, grupės redagavimo meniu naudokite resursų pridėjimo parinktį.';
+        $strings['ResourceGroupHelp3'] = 'Norėdami perkelti grupę į kitą grupę, grupės redagavimo meniu naudokite perkėlimo parinktį.';
+        $strings['SearchResources'] = 'Ieškoti resursų';
+        $strings['NotInAnyGroup'] = 'Nėra jokioje grupėje';
+        $strings['Selected'] = 'Pasirinkti';
+        $strings['NotSelected'] = 'Nepasirinkti';
+        $strings['TopLevelGroup'] = 'Aukščiausias lygis';
+        $strings['ResourceGroupSaveError'] = 'Pakeitimo išsaugoti nepavyko. Įkelkite puslapį iš naujo, kad matytumėte resursų grupes taip, kaip jos išsaugotos.';
         $strings['ResourceType'] = 'Resurso tipas';
         $strings['AppliesTo'] = 'Applies To';
         $strings['UniquePerInstance'] = 'Unique Per Instance';
@@ -774,7 +780,6 @@ class lt extends en_gb
         $strings['PopulateExampleData'] = 'Įkelti pavyzdinius duomenis. Bus sukurta administratoriaus paskyra: admin/password ir naudotojo paskyra: user/password';
         $strings['DataWipeWarning'] = 'Dėmesio: Bus ištrinta visi esami duomenys';
         $strings['RunInstallation'] = 'Diegti';
-        $strings['UpgradeNotice'] = 'Jūs atnaujinate iš versijos <b>%s</b> į versiją <b>%s</b>';
         $strings['RunUpgrade'] = 'Atnaujinti';
         $strings['Executing'] = 'Vykdoma';
         $strings['StatementFailed'] = 'Nepavyko. Smulkiau:';
@@ -784,7 +789,6 @@ class lt extends en_gb
         $strings['InstallationSuccess'] = 'Diegimas baigtas sėkmingai!';
         $strings['RegisterAdminUser'] = 'Registruokite savo administratoriaus naudotoją. To reikia, jei nepasirinkote įkelti pavyzdinių duomenų. Įsitikinkite, kad eilutė $conf[\'settings\'][\'allow.self.registration\'] = \'true\' yra faile %s .';
         $strings['LoginWithSampleAccounts'] = 'Jei įkėlėte pavyzdinius duomenis, galite jungtis admin/password duomenimis administratoriaus vardu, arba user/password įprasto naudotojo vardu.';
-        $strings['InstalledVersion'] = 'Naudojate LibreBooking %s versiją';
         $strings['InstallUpgradeConfig'] = 'Rekomenduojama atnaujinti nustatymų failą';
         $strings['InstallationFailure'] = 'Diegiant nutiko bėdų. Pataisykite nesklandumus ir bandykite pakartoti diegimą.';
         $strings['ConfigureApplication'] = 'Nustatyti LibreBooking';

@@ -446,10 +446,17 @@ class sr_sr extends en_gb
         $strings['TallScheduleDisplay'] = 'Koristi POVIŠENI prikaz rasporeda';
         $strings['WideScheduleDisplay'] = 'Koristi PROŠIRENI prikaz rasporeda';
         $strings['CondensedWeekScheduleDisplay'] = 'Koristi SUŽENI prikaz rasporeda';
-        $strings['ResourceGroupHelp1'] = 'Povuci i pusti resurse za reorganizaciju.';
-        $strings['ResourceGroupHelp2'] = 'Desni klik na ime grupe resursa za dodatne opcije.';
-        $strings['ResourceGroupHelp3'] = 'Povuci i pusti resurse za dodavanje u grupu.';
-        $strings['ResourceGroupWarning'] = 'Ako koristite grupe resursa, svaki resurs mora biti dodat u najmanje jednu grupu. Nedodeljeni resursi ne mogu se rezervisati.';
+        $strings['ResourceGroupPurpose'] = 'Grupe resursa slažu resurse u stablo kako bi se lakše pronašli: korisnici mogu da filtriraju raspored i kalendar po grupi i da odjednom dodaju celu grupu rezervaciji. Grupe ne menjaju ko može da vidi ili rezerviše resurs, a resursi koji nisu ni u jednoj grupi i dalje mogu da se rezervišu: spisak resursa ih označava sa „%s”.';
+        $strings['ResourceGroupHelp1'] = 'Za dodatne opcije koristite dugme za izmenu pored imena grupe resursa.';
+        $strings['ResourceGroupHelp2'] = 'Za dodavanje resursa u grupu ili njihovo uklanjanje koristite opciju dodavanja resursa u meniju za izmenu grupe.';
+        $strings['ResourceGroupHelp3'] = 'Za premeštanje grupe u drugu grupu koristite opciju premeštanja u meniju za izmenu grupe.';
+        $strings['SearchResources'] = 'Traži resurse';
+        $strings['NotInAnyGroup'] = 'Nije ni u jednoj grupi';
+        $strings['Selected'] = 'Izabrani';
+        $strings['NotSelected'] = 'Neizabrani';
+        $strings['TopLevelGroup'] = 'Najviši nivo';
+        $strings['ResourceGroupSaveError'] = 'Promenu nije bilo moguće sačuvati. Ponovo učitajte stranicu da biste videli grupe resursa onako kako su sačuvane.';
+        $strings['Refresh'] = 'Osveži';
         $strings['ResourceType'] = 'TIP resursa';
         $strings['AppliesTo'] = 'Odnosi se na';
         $strings['UniquePerInstance'] = 'Unique Per Instance';
@@ -487,7 +494,6 @@ class sr_sr extends en_gb
         $strings['PopulateExampleData'] = 'Uvozi test podatke. Kreira administratorski nalog admin/password i korisniČki user/password';
         $strings['DataWipeWarning'] = 'Pažnja: Ovo će obrisati sve postojeće podatke!';
         $strings['RunInstallation'] = 'Pokreni instalaciju';
-        $strings['UpgradeNotice'] = 'Ažurirate verziju <b>%s</b> na verziju <b>%s</b>';
         $strings['RunUpgrade'] = 'Pokreni nadogradnju';
         $strings['Executing'] = 'Izvršavam';
         $strings['StatementFailed'] = 'Greška! Detalji:';
@@ -497,7 +503,6 @@ class sr_sr extends en_gb
         $strings['InstallationSuccess'] = 'Instalacija uspešno završena!';
         $strings['RegisterAdminUser'] = 'Register your admin user. This is required if you did not import the sample data. Ensure that $conf[\'settings\'][\'allow.self.registration\'] = \'true\' in your %s file.';
         $strings['LoginWithSampleAccounts'] = 'If you imported the sample data, you can log in with admin/password for admin user or user/password for basic user.';
-        $strings['InstalledVersion'] = 'Radite u %s verziji 1.0 INFOTOK Schedulera';
         $strings['InstallUpgradeConfig'] = 'Preporučujemo da nadogradite vašu konfiguracionu datoteku.';
         $strings['InstallationFailure'] = 'There were problems with the installation.  Please correct them and retry the installation.';
         $strings['ConfigureApplication'] = 'Konfiguriši INFOTOK Scheduler';
