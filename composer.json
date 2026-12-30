@@ -18,14 +18,14 @@
         "phpstan/phpstan": "^2.3",
         "phpstan/phpstan-phpunit": "^2.1",
         "vincentlanglet/twig-cs-fixer": "^4.2",
-        "psalm/phar": "^7.24"
+        "psalm/phar": "^7.44"
     },
     "require": {
         "php": ">=8.4",
         "smarty/smarty": "^5.9",
         "stripe/stripe-php": "^23.1",
-        "monolog/monolog": "^3.13",
-        "google/recaptcha": "2.2.*",
+        "monolog/monolog": "^3.14",
+        "google/recaptcha": "2.3.*",
         "gregwar/captcha": "^2.1",
         "google/apiclient": "^2.20",
         "joelbutcher/facebook-graph-sdk": "^6.1",
@@ -34,7 +34,7 @@
         "mibe/feedwriter": "^1.1",
         "sabre/vobject": "^5.0",
         "egulias/email-validator": "^4.0",
-        "phpmailer/phpmailer": "^7.2",
+        "phpmailer/phpmailer": "^7.5",
         "claviska/simpleimage": "^4.4",
         "mashape/unirest-php": "^3.0",
         "vlucas/phpdotenv": "^5.8",
@@ -47,8 +47,6 @@
         "guzzlehttp/guzzle": "^7.0"
     },
     "scripts": {
-        "install-tools": "phive install --trust-gpg-keys",
-        "build": "./tools/phing",
         "phpcsfixer:fix": "./vendor/bin/php-cs-fixer fix -v",
         "phpcsfixer:lint": "./vendor/bin/php-cs-fixer fix -vv --dry-run",
         "twigcsfixer:fix": "./vendor/bin/twig-cs-fixer fix tpl lang",
@@ -72,7 +70,9 @@
         "config-dist:generate": "php scripts/generate-config-dist.php --write",
         "config-dist:check": "php scripts/generate-config-dist.php --check",
         "env-example:generate": "php scripts/generate-env-example.php --write",
-        "env-example:check": "php scripts/generate-env-example.php --check"
+        "env-example:check": "php scripts/generate-env-example.php --check",
+        "favicons:generate": "php scripts/generate-favicons.php --write",
+        "favicons:check": "php scripts/generate-favicons.php --check"
     },
     "config": {
         "allow-plugins": {

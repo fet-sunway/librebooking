@@ -230,6 +230,17 @@ class id_id extends en_gb
         $strings['AddParticipants'] = 'Tambah Partisipan';
         $strings['InviteOthers'] = 'Undang Yang Lain';
         $strings['AddResources'] = 'Tambah Resource';
+        $strings['ResourceGroupPurpose'] = 'Grup resource menyusun resource dalam bentuk pohon agar lebih mudah ditemukan: pengguna dapat memfilter jadwal dan kalender berdasarkan grup, serta menambahkan seluruh grup ke reservasi sekaligus. Grup tidak mengubah siapa yang dapat melihat atau memesan resource, dan resource yang tidak berada di grup mana pun tetap dapat dipesan: daftar resource menandainya dengan “%s”.';
+        $strings['ResourceGroupHelp1'] = 'Gunakan tombol edit di samping nama grup resource untuk tindakan lainnya.';
+        $strings['ResourceGroupHelp2'] = 'Untuk menambahkan resource ke grup atau menghapusnya dari grup, gunakan opsi tambah resource di menu edit grup.';
+        $strings['ResourceGroupHelp3'] = 'Untuk menempatkan grup di dalam grup lain, gunakan opsi pindahkan di menu edit grup.';
+        $strings['SearchResources'] = 'Cari resource';
+        $strings['NotInAnyGroup'] = 'Tidak ada di grup mana pun';
+        $strings['Selected'] = 'Dipilih';
+        $strings['NotSelected'] = 'Tidak dipilih';
+        $strings['TopLevelGroup'] = 'Tingkat teratas';
+        $strings['ResourceGroupSaveError'] = 'Perubahan tidak dapat disimpan. Muat ulang halaman untuk melihat grup resource sebagaimana tersimpan.';
+        $strings['Refresh'] = 'Muat ulang';
         $strings['AddAccessories'] = 'Tambah Aksesoris';
         $strings['Accessory'] = 'Aksesoris';
         $strings['QuantityRequested'] = 'Jumlah Diminta';
@@ -425,7 +436,6 @@ class id_id extends en_gb
         $strings['PopulateExampleData'] = 'Impor data contoh. Buat akun admin: admin/password dan pengguna akun: user/password';
         $strings['DataWipeWarning'] = 'Peringatan: Akan menghapus semua data yang ada';
         $strings['RunInstallation'] = 'Jalankan Pemasangan';
-        $strings['UpgradeNotice'] = 'Anda mengupgrade dari versi <b>%s</b> ke versi <b>%s</b>';
         $strings['RunUpgrade'] = 'Jalankan Upgrade';
         $strings['Executing'] = 'Laksanakan';
         $strings['StatementFailed'] = 'Gagal. Keterangan:';
@@ -435,7 +445,6 @@ class id_id extends en_gb
         $strings['InstallationSuccess'] = 'Pemasangan berhasil!';
         $strings['RegisterAdminUser'] = 'Daftar pengguna admin Anda. Dibutuhkan jika Anda tidak ingin impor contoh data. Pastikan $conf[\'settings\'][\'allow.self.registration\'] = \'true\' dalam file %s .';
         $strings['LoginWithSampleAccounts'] = 'Jika Anda impor contoh data, Anda bisa masuk dengan admin/password untuk pengguna admin atau user/password untuk pengguna dasar.';
-        $strings['InstalledVersion'] = 'Anda sekarang menjalankan versi %s dari LibreBooking';
         $strings['InstallUpgradeConfig'] = 'Direkomendasikan untuk mengupgrade file config Anda';
         $strings['InstallationFailure'] = 'Ada masalah dengan instalasi. Mohon perbaik dan ulangi pemasangan.';
         $strings['ConfigureApplication'] = 'Pengaturan LibreBooking';

@@ -271,6 +271,17 @@ class zh_tw extends en_us
         $strings['AddParticipants'] = '添加';
         $strings['InviteOthers'] = '邀請他人';
         $strings['AddResources'] = '添加資源';
+        $strings['ResourceGroupPurpose'] = '資源群組會將資源整理成樹狀結構，方便尋找：使用者可以依群組篩選排程與行事曆，也可以一次將整個群組加入預約。群組不會改變誰可以檢視或預約某項資源；不屬於任何群組的資源仍可預約，資源列表會將其標示為「%s」。';
+        $strings['ResourceGroupHelp1'] = '使用資源群組名稱旁的編輯按鈕執行更多操作。';
+        $strings['ResourceGroupHelp2'] = '若要將資源添加到群組或從群組移除，請使用群組編輯選單中的添加資源選項。';
+        $strings['ResourceGroupHelp3'] = '若要將群組放入另一個群組，請使用群組編輯選單中的移動選項。';
+        $strings['SearchResources'] = '搜尋資源';
+        $strings['NotInAnyGroup'] = '不在任何群組中';
+        $strings['Selected'] = '已選取';
+        $strings['NotSelected'] = '未選取';
+        $strings['TopLevelGroup'] = '最上層';
+        $strings['ResourceGroupSaveError'] = '無法儲存變更。請重新載入頁面，以檢視已儲存的資源群組。';
+        $strings['Refresh'] = '重新整理';
         $strings['AddAccessories'] = '添加設備/附件';
         $strings['Accessory'] = '附件';
         $strings['QuantityRequested'] = '請求數';
@@ -466,7 +477,6 @@ class zh_tw extends en_us
         $strings['PopulateExampleData'] = '導入示例數據。創建管理員帳號：admin/password 和 用戶帳號：user/password';
         $strings['DataWipeWarning'] = '警告：這將刪除任何現有的數據';
         $strings['RunInstallation'] = '執行安裝';
-        $strings['UpgradeNotice'] = '你從 <b>%s</b> 版本升級到 <b>%s</b> 版本';
         $strings['RunUpgrade'] = '進行升級';
         $strings['Executing'] = '執行中';
         $strings['StatementFailed'] = '失敗。詳細信息：';
@@ -476,7 +486,6 @@ class zh_tw extends en_us
         $strings['InstallationSuccess'] = '安裝完成';
         $strings['RegisterAdminUser'] = '註冊您的管理員用戶。這是必需的，如果你沒有導入示例數據。請確保 $conf[\'settings\'][\'allow.self.registration\'] = \'true\' 在 %s 檔案';
         $strings['LoginWithSampleAccounts'] = '如果有導入示例數據，您可以登錄 admin/password 為管理員用戶或者 user/password 為普通用戶';
-        $strings['InstalledVersion'] = '您現在正在運行 %s 版本的phpScheduleIt';
         $strings['InstallUpgradeConfig'] = '建議升級您的配置文件';
         $strings['InstallationFailure'] = '安裝過程出現問題。請予以更正，並重新安裝。';
         $strings['ConfigureApplication'] = '配置 phpScheduleIt';

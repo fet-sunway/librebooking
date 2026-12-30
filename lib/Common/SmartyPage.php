@@ -10,8 +10,8 @@ require_once(ROOT_DIR . 'lib/Common/Converters/namespace.php');
 require_once(ROOT_DIR . 'lib/Common/Helpers/namespace.php');
 require_once(ROOT_DIR . 'lib/Common/SmartyControls/namespace.php');
 
-use League\Uri\QueryString;
-use League\Uri\Uri;
+use LibreBooking\Common\Text\LinkifyText;
+use LibreBooking\Common\Url\QueryStringReplacer;
 use Smarty\Smarty;
 use Smarty\Template;
 
@@ -363,8 +363,9 @@ class SmartyPage extends Smarty
         $type = $params['type'];
         require_once(ROOT_DIR . "Controls/$type.php");
 
+        // The control renders with this page, so that it finds the same templates
         /** @var Control $control */
-        $control = new $type($this);
+        $control = new $type(new SmartyRenderer(resources: $this->Resources, page: $this));
 
         foreach ($params as $key => $val) {
             if ($key != 'type') {
@@ -530,102 +531,7 @@ class SmartyPage extends Smarty
 
     public function CreateUrl(mixed $url): string
     {
-        // credit to WordPress wp-includes/formatting.php
-        $make_url_clickable = function ($matches) {
-            $ret = '';
-            $url = $matches[2];
-
-            if (empty($url)) {
-                return $matches[0];
-            }
-            // removed trailing [.,;:] from URL
-            if (in_array(substr((string) $url, -1), ['.', ',', ';', ':']) === true) {
-                $ret = substr((string) $url, -1);
-                $url = substr((string) $url, 0, strlen((string) $url) - 1);
-            }
-
-            // Only linkify safe http(s) URLs. Without this, url2link would wrap
-            // text such as javascript://%0Aalert%281%29 in a live <a href>, which
-            // bypasses any later sanitizer allowlist.
-            if (!self::IsSafeLinkifyUrl((string) $url)) {
-                return $matches[0];
-            }
-
-            $text = $url;
-            if (strlen($text) > 30) {
-                $text = substr($text, 0, 30) . '...';
-            }
-
-            return $matches[1] . "<a href=\"$url\" target=\"_blank\" rel=\"noopener noreferrer nofollow\">$text</a>" . $ret;
-        };
-
-        $make_web_ftp_clickable_cb = function ($matches) {
-            $ret = '';
-            $dest = $matches[2];
-            $dest = 'http://' . $dest;
-
-            // removed trailing [,;:] from URL
-            if (in_array(substr($dest, -1), ['.', ',', ';', ':']) === true) {
-                $ret = substr($dest, -1);
-                $dest = substr($dest, 0, strlen($dest) - 1);
-            }
-
-            $text = $dest;
-            if (strlen($text) > 30) {
-                $text = substr($text, 0, 30) . '...';
-            }
-
-            return $matches[1] . "<a href=\"$dest\" rel=\"noopener noreferrer nofollow\">$text</a>" . $ret;
-        };
-
-        $make_email_clickable_cb = function ($matches) {
-            $email = $matches[2] . '@' . $matches[3];
-            if (!self::IsValidEmailAddress($email)) {
-                return $matches[0];
-            }
-            return $matches[1] . "<a href=\"mailto:$email\">$email</a>";
-        };
-
-        $url = ' ' . $url;
-        $url = preg_replace_callback(
-            '#([\s>])([\w]+?://[\w\\x80-\\xff\#$%&~/.\-;:=,?@\[\]+]*)#is',
-            $make_url_clickable,
-            $url
-        );
-        $url = preg_replace_callback(
-            '#([\s>])((www|ftp)\.[\w\\x80-\\xff\#$%&~/.\-;:=,?@\[\]+]*)#is',
-            $make_web_ftp_clickable_cb,
-            (string) $url
-        );
-        $url = preg_replace_callback(
-            '#([\s>])([.0-9a-z_+-]+)@(([0-9a-z-]+\.)+[0-9a-z]{2,})#i',
-            $make_email_clickable_cb,
-            (string) $url
-        );
-        $url = preg_replace('#(<a( [^>]+?>|>))<a [^>]+?>([^>]+?)</a></a>#i', '$1$3</a>', (string) $url);
-        $url = trim((string) $url);
-        return $url;
-    }
-
-    private static function IsSafeLinkifyUrl(string $url): bool
-    {
-        try {
-            $scheme = \League\Uri\Uri::new($url)->getScheme();
-        } catch (\Throwable $e) {
-            return false;
-        }
-
-        return in_array(strtolower((string) $scheme), ['http', 'https'], true);
-    }
-
-    private static function IsValidEmailAddress(string $email): bool
-    {
-        static $validator = null;
-        static $rule = null;
-        $validator ??= new \Egulias\EmailValidator\EmailValidator();
-        $rule ??= new \Egulias\EmailValidator\Validation\RFCValidation();
-
-        return $validator->isValid($email, $rule);
+        return LinkifyText::linkify((string) $url);
     }
 
     private function GetDefaultDataTablePageSize(): int
@@ -659,6 +565,18 @@ class SmartyPage extends Smarty
     public function CreateDataTable(array $params, Template $template): string
     {
         $tableId = $params['tableId'];
+        // responsive=true needs the Responsive library: include globalheader.tpl and
+        // javascript-includes.tpl with Responsive=true.
+        // The listHiddenNodes renderer moves the real cell nodes into the expanded child
+        // row. The default renderer (listHidden) rebuilds them from the HTML captured when
+        // the table was created, so inline editors (x-editable, popover editor, flatpickr)
+        // lose their values, event handlers and state, and their ids get duplicated.
+        // A header with the class dtr-no-title passes it to the child row item, whose
+        // label datatable-responsive.js then hides.
+        $responsive = !empty($params['responsive'])
+            ? '"responsive": { details: { renderer: DataTable.Responsive.renderer.listHiddenNodes() } },
+                "columnDefs": [{ targets: "dtr-no-title", className: "dtr-no-title" }],'
+            : '';
         $searchText = $this->Resources->GetString('Filter');
         $NoResultsFoundText = $this->Resources->GetString('NoResultsFound');
         $copyText = $this->Resources->GetString('Copy');
@@ -684,6 +602,7 @@ class SmartyPage extends Smarty
                 "searching": false,
                 "dom": \'<"d-flex justify-content-center flex-wrap"B><"d-flex justify-content-between flex-wrap mt-2"fil>rt<"d-flex justify-content-center"i><"d-flex justify-content-center"p><"clear">\',
                 ' . $pagination . '
+                ' . $responsive . '
                 "language": {
                     search: "' . $searchText . '",
                     info: "' . $infoText . '",
@@ -840,45 +759,13 @@ class SmartyPage extends Smarty
         $pageSize = $params['size'];
         $text = isset($params['text']) ? $params['text'] : $page;
 
-        $newUrl = $this->ReplaceQueryString($url, QueryStringKeys::PAGE, $page);
-        $newUrl = $this->ReplaceQueryString($newUrl, QueryStringKeys::PAGE_SIZE, $pageSize);
+        $newUrl = QueryStringReplacer::replace(url: $url, key: QueryStringKeys::PAGE, value: $page);
+        $newUrl = QueryStringReplacer::replace(url: $newUrl, key: QueryStringKeys::PAGE_SIZE, value: $pageSize);
 
         $href = htmlspecialchars($newUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $class = isset($params['class']) ? $params['class'] : 'page-link';
 
         return sprintf('<a class="%s" href="%s" data-page="%s" data-page-size="%s">%s</a>', $class, $href, $page, $pageSize, $text);
-    }
-
-    /**
-     * Sets $key to $value in the query string of a raw (not HTML-escaped) URL.
-     * The query is parsed and rebuilt form-style (spaces as "+"), matching
-     * Server::GetUrl(). The result is a raw URL and must be escaped before
-     * being placed in HTML.
-     */
-    public function ReplaceQueryString(string $url, string $key, string|int $value): string
-    {
-        $uri = Uri::new($url);
-        $pairs = [];
-        $replaced = false;
-        foreach (QueryString::parse($uri->getQuery(), '&', PHP_QUERY_RFC1738) as [$name, $pairValue]) {
-            if ($name === '' && $pairValue === null) {
-                // Skip empty segments such as a bare "?" or "&&".
-                continue;
-            }
-
-            if ($name !== $key) {
-                $pairs[] = [$name, $pairValue];
-            } elseif (!$replaced) {
-                $pairs[] = [$key, (string) $value];
-                $replaced = true;
-            }
-        }
-
-        if (!$replaced) {
-            $pairs[] = [$key, (string) $value];
-        }
-
-        return $uri->withQuery(QueryString::build($pairs, '&', PHP_QUERY_RFC1738))->toString();
     }
 
     public function CreateJavascriptArray(array $params, Template $template): string

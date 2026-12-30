@@ -4,7 +4,6 @@ require_once(ROOT_DIR . 'Pages/SecurePage.php');
 require_once(ROOT_DIR . 'Pages/ActionPage.php');
 require_once(ROOT_DIR . 'Pages/Reports/IDisplayableReportPage.php');
 require_once(ROOT_DIR . 'Presenters/Reports/SavedReportsPresenter.php');
-require_once(ROOT_DIR . 'Presenters/Reports/ReportCsvColumnView.php');
 
 interface ISavedReportsPage extends IDisplayableReportPage, IActionPage
 {
@@ -27,11 +26,6 @@ interface ISavedReportsPage extends IDisplayableReportPage, IActionPage
      * @return string
      */
     public function GetEmailAddress();
-
-    /**
-     * @return string
-     */
-    public function GetSelectedColumns();
 }
 
 class SavedReportsPage extends ActionPage implements ISavedReportsPage
@@ -43,10 +37,9 @@ class SavedReportsPage extends ActionPage implements ISavedReportsPage
         parent::__construct('MySavedReports', 1);
 
         $this->presenter = new SavedReportsPresenter(
-            $this,
-            ServiceLocator::GetServer()->GetUserSession(),
-            new ReportingService(new ReportingRepository()),
-            new UserRepository()
+            page: $this,
+            user: ServiceLocator::GetServer()->GetUserSession(),
+            service: new ReportingService(new ReportingRepository())
         );
     }
 
@@ -108,18 +101,11 @@ class SavedReportsPage extends ActionPage implements ISavedReportsPage
         $this->Set('ReportList', $reportList);
     }
 
-    public function BindReport(IReport $report, IReportDefinition $definition, $selectedColumns)
+    public function BindReport(IReport $report, IReportDefinition $definition)
     {
         $this->Set('HideSave', true);
         $this->Set('Definition', $definition);
         $this->Set('Report', $report);
-        $this->Set('SelectedColumns', $selectedColumns);
-    }
-
-    public function ShowCsv()
-    {
-        $this->Set('ReportCsvColumnView', new ReportCsvColumnView($this->GetVar('SelectedColumns')));
-        $this->DisplayCsv('Reports/custom-csv.tpl', 'report.csv');
     }
 
     public function DisplayError()
@@ -130,12 +116,6 @@ class SavedReportsPage extends ActionPage implements ISavedReportsPage
     public function ShowResults()
     {
         $this->Display('Reports/results-custom.tpl');
-    }
-
-    public function PrintReport()
-    {
-        $this->Set('ReportCsvColumnView', new ReportCsvColumnView($this->GetVar('SelectedColumns')));
-        $this->Display('Reports/print-custom-report.tpl');
     }
 
     public function GetReportId()
@@ -151,10 +131,5 @@ class SavedReportsPage extends ActionPage implements ISavedReportsPage
     public function GetEmailAddress()
     {
         return $this->GetForm(FormKeys::EMAIL);
-    }
-
-    public function GetSelectedColumns()
-    {
-        return $this->GetForm(FormKeys::SELECTED_COLUMNS);
     }
 }

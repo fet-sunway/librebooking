@@ -179,9 +179,9 @@ Your IdP must also return the attributes LibreBooking needs. In practice,
 missing email claims can prevent auto-provisioning from succeeding.
 
 If you want new external-auth users to be created automatically on first
-login, enable ``registration.allow.self``. Otherwise new users
-can be redirected back with a self-registration-disabled error instead of
-being signed in.
+login, enable ``registration.allow.self.registration``. Otherwise new
+users can be redirected back with a self-registration-disabled error
+instead of being signed in.
 
 See :doc:`Oauth2-Configuration` and :doc:`ADVANCED-CONFIGURATION`.
 
@@ -214,14 +214,21 @@ For a fresh manual install, use this order:
 1. ``create-db.sql`` if you need LibreBooking to create the database
 2. ``create-user.sql`` if you want to create a dedicated database user
 3. ``create-schema.sql``
-4. All scripts in ``database_schema/upgrades/`` in version order
-5. ``create-data.sql``
+4. ``create-data.sql``
+5. All scripts in ``database_schema/upgrades/`` in version order, for each
+   version ``schema.sql`` first and then ``data.sql``
 6. ``sample-data-utf8.sql`` if you want demo data
 7. ``sample-data-large-utf8.sql`` if you want a larger demo dataset (must be
    loaded after ``sample-data-utf8.sql``)
 
+From the command line, import a file with
+``mysql -u USER -p DATABASE < file.sql``, which stops at the first error. Do
+not use ``--force``, and do not use ``source`` in an interactive session
+unless the client was started with ``--abort-source-on-error``.
+
 Alternatively, the helper script ``database_schema/setup-database.sh`` automates
-these steps and optionally loads sample data.
+these steps and optionally loads sample data. It can also run unattended;
+the installation guide lists its options.
 
 If your hosting control panel or DBA already created the database and database
 user, you can skip ``create-db.sql`` and ``create-user.sql`` and start with

@@ -423,10 +423,17 @@ class sk extends en_gb
         $strings['TallScheduleDisplay'] = 'Použite denné zobrazenie kalendára';
         $strings['WideScheduleDisplay'] = 'Zobraziť iba jeden deň';
         $strings['CondensedWeekScheduleDisplay'] = 'Zobraziť celý týždeň a počtom rezervácií';
-        $strings['ResourceGroupHelp1'] = '(Drag and drop) ťahaj a pusti zdroj skupiny pre zmenu.';
-        $strings['ResourceGroupHelp2'] = 'Kliknite pravým tlačidlom myši na názov skupiny zdrojov pre ďalšie akcie.';
-        $strings['ResourceGroupHelp3'] = '(Drag and drop) ťahaj a pusti zdroje pre ich pridanie do skupín.';
-        $strings['ResourceGroupWarning'] = 'Pri použití skupín kalendárov, musí byť každý zdroj priradený aspoň do jednej skupiny. Nepriradené zdroje nebudú môcť byť vyhradené.';
+        $strings['ResourceGroupPurpose'] = 'Skupiny ihrísk usporiadajú ihriská do stromu, aby sa ľahšie hľadali: používatelia môžu filtrovať rozvrh a kalendár podľa skupiny a pridať do rezervácie celú skupinu naraz. Skupiny nemenia, kto môže ihrisko vidieť alebo rezervovať, a ihriská, ktoré nie sú v žiadnej skupine, je stále možné rezervovať: v zozname ihrísk sú označené „%s“.';
+        $strings['ResourceGroupHelp1'] = 'Pre ďalšie akcie použite tlačidlo úprav vedľa názvu skupiny zdrojov.';
+        $strings['ResourceGroupHelp2'] = 'Ak chcete do skupiny pridať zdroje alebo ich z nej odobrať, použite v ponuke úprav skupiny možnosť pridania zdrojov.';
+        $strings['ResourceGroupHelp3'] = 'Ak chcete presunúť skupinu do inej skupiny, použite v ponuke úprav skupiny možnosť presunutia.';
+        $strings['SearchResources'] = 'Hľadať ihriská';
+        $strings['NotInAnyGroup'] = 'Nie je v žiadnej skupine';
+        $strings['Selected'] = 'Vybrané';
+        $strings['NotSelected'] = 'Nevybrané';
+        $strings['TopLevelGroup'] = 'Najvyššia úroveň';
+        $strings['ResourceGroupSaveError'] = 'Zmenu sa nepodarilo uložiť. Znova načítajte stránku, aby ste videli skupiny ihrísk tak, ako sú uložené.';
+        $strings['Refresh'] = 'Obnoviť';
         $strings['ResourceType'] = 'Typ zdroja';
         $strings['AppliesTo'] = 'Platí pre';
         $strings['UniquePerInstance'] = 'Unikátny pre každú inštanciu';
@@ -468,7 +475,6 @@ class sk extends en_gb
         $strings['PopulateExampleData'] = 'Import sample data. Creates admin account: admin/password and user account: user/password';
         $strings['DataWipeWarning'] = 'Warning: This will delete any existing data';
         $strings['RunInstallation'] = 'Run Installation';
-        $strings['UpgradeNotice'] = 'You are upgrading from version <b>%s</b> to version <b>%s</b>';
         $strings['RunUpgrade'] = 'Run Upgrade';
         $strings['Executing'] = 'Executing';
         $strings['StatementFailed'] = 'Failed. Details:';
@@ -478,7 +484,6 @@ class sk extends en_gb
         $strings['InstallationSuccess'] = 'Installation completed successfully!';
         $strings['RegisterAdminUser'] = 'Register your admin user. This is required if you did not import the sample data. Ensure that $conf[\'settings\'][\'allow.self.registration\'] = \'true\' in your %s file.';
         $strings['LoginWithSampleAccounts'] = 'If you imported the sample data, you can log in with admin/password for admin user or user/password for basic user.';
-        $strings['InstalledVersion'] = 'You are now running version %s of phpScheduleIt';
         $strings['InstallUpgradeConfig'] = 'It is recommended to upgrade your config file';
         $strings['InstallationFailure'] = 'There were problems with the installation.  Please correct them and retry the installation.';
         $strings['ConfigureApplication'] = 'Configure LibreBooking';

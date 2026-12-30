@@ -1,4 +1,3 @@
-<!-- schedule-week-condensed.tpl -->
 {extends file="Schedule/schedule.tpl"}
 
 {block name="legend"}{/block}
@@ -54,8 +53,10 @@
     {/function}
 
     {assign var=TodaysDate value=Date::Now()}
+    {* Is this a view page and guests are allowed to book *}
+    {assign var=GuestViewBookable value=($LoadViewOnly && $AllowGuestBooking)}
     {assign var=columnWidth value=(1/($BoundDates|default:array()|count+1))*100}
-    <div id="reservations">
+    <div>
         <table class="reservations condensed w-100" cellpadding="0">
             <thead>
                 <tr>
@@ -77,18 +78,19 @@
             <tbody>
                 {foreach from=$Resources item=resource name=resource_loop}
                     {assign var=resourceId value=$resource->Id}
-                    {assign var=href value="{Pages::RESERVATION}?rid={$resourceId}&sid={$ScheduleId}"}
+                    {assign var=canBook value=($resource->CanBook || ($resource->CanAccess && $GuestViewBookable))}
+                    {assign var=href value="{$CreateReservationPage}?rid={$resourceId}&sid={$ScheduleId}"}
                     <tr class="slots">
                         <td class="resourcename"
-                            {if $resource->HasColor()}style="background-color:{$resource->GetColor()} !important" {/if}>
-                            {if $resource->CanAccess}
-                                <a href="{$href}" resourceId="{$resourceId}" class="resourceNameSelector"
-                                    {if $resource->HasColor()}style="color:{$resource->GetTextColor()} !important"
-                                    {/if}>{$resource->Name}</a>
+                            {if $resource->HasColor()}style="background-color:{$resource->GetColor()|escape:'html'} !important" {/if}>
+                            {if $canBook}
+                                <a href="{$href|escape:'html'}" resourceId="{$resourceId}" class="resourceNameSelector"
+                                    {if $resource->HasColor()}style="color:{$resource->GetTextColor()|escape:'html'} !important"
+                                    {/if}>{$resource->Name|escape:'html':'UTF-8':false}</a>
                             {else}
-                                <span resourceId="{$resource->Id}" resourceId="{$resource->Id}" class="resourceNameSelector"
-                                    {if $resource->HasColor()}style="color:{$resource->GetTextColor()} !important"
-                                    {/if}>{$resource->Name}</span>
+                                <span resourceId="{$resource->Id}" class="resourceNameSelector"
+                                    {if $resource->HasColor()}style="color:{$resource->GetTextColor()|escape:'html'} !important"
+                                    {/if}>{$resource->Name|escape:'html':'UTF-8':false}</span>
                             {/if}
                         </td>
                         {foreach from=$BoundDates item=date}
@@ -119,17 +121,17 @@
                                 {*                            </td>*}
                             {*                        {else}*}
                                 {assign var=href value="{$CreateReservationPage}?rid={$resourceId}&sid={$ScheduleId}&rd={formatdate date=$date key=url}"}
-                                <td style="vertical-align: top;" class="" ref="{$href}&rd={formatdate date=$date key=url}"
-                                    data-href="{$href}" data-start="{$date->Format('Y-m-d H:i:s')|escape:url}"
+                                <td style="vertical-align: top;" class="" ref="{$href|escape:'html'}&amp;rd={formatdate date=$date key=url}"
+                                    data-href="{$href|escape:'html'}" data-start="{$date->Format('Y-m-d H:i:s')|escape:url}"
                                     data-end="{$date->Format('Y-m-d H:i:s')|escape:url}">
 
-                                    {assign var=addButton value=$TodaysDate->LessThanOrEqual($date) || $TodaysDate->DateEquals($date) || $AllowCreatePastReservationsButton}
+                                    {assign var=addButton value=($canBook && ($TodaysDate->LessThanOrEqual($date) || $TodaysDate->DateEquals($date) || $AllowCreatePastReservationsButton))}
                                     {if $addButton}
-                                        <div class="reservable clickres" ref="{$href}&rd={formatdate date=$date key=url}"
-                                            data-href="{$href}" data-start="{$date->Format('Y-m-d H:i:s')|escape:url}"
+                                        <div class="reservable clickres" ref="{$href|escape:'html'}&amp;rd={formatdate date=$date key=url}"
+                                            data-href="{$href|escape:'html'}" data-start="{$date->Format('Y-m-d H:i:s')|escape:url}"
                                             data-end="{$date->Format('Y-m-d H:i:s')|escape:url}">
                                             <i class="bi bi-plus-circle-fill pe-none"></i> {translate key=CreateReservation}
-                                            <input type="hidden" class="href" value="{$href}" />
+                                            <input type="hidden" class="href" value="{$href|escape:'html'}" />
                                         </div>
                                     {/if}
                                     <div class="reservations" data-min="{$min}" data-max="{$max}" data-resourceid="{$resourceId}"></div>

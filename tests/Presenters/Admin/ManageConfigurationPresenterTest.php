@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 require_once(ROOT_DIR . 'Presenters/Admin/ManageConfigurationPresenter.php');
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class ManageConfigurationPresenterTest extends TestBase
 {
     /**
@@ -77,8 +79,12 @@ class ManageConfigurationPresenterTest extends TestBase
 
         $this->presenter->PageLoad();
 
-        $this->assertSettingExists($configValues, ConfigKeys::ADMIN_EMAIL, ConfigSettingType::String);
-        $this->assertSettingExists($configValues, ConfigKeys::PRIVACY_HIDE_RESERVATION_DETAILS);
+        $this->assertSettingMatchesConfig(configValues: $configValues, configDefinition: ConfigKeys::ADMIN_EMAIL);
+        $this->assertSettingMatchesConfig(
+            configValues: $configValues,
+            configDefinition: ConfigKeys::PRIVACY_HIDE_RESERVATION_DETAILS,
+        );
+        $this->assertSettingMatchesConfig(configValues: $configValues, configDefinition: ConfigKeys::PLUGIN_AUTHENTICATION);
 
         $this->assertSettingMissing(ConfigKeys::INSTALL_PASSWORD);
         $this->assertSettingMissing(ConfigKeys::PAGES_CONFIGURATION_ENABLED);
@@ -87,6 +93,172 @@ class ManageConfigurationPresenterTest extends TestBase
         $this->assertSettingMissing(ConfigKeys::DATABASE_HOSTSPEC);
         $this->assertSettingMissing(ConfigKeys::DATABASE_NAME);
         $this->assertSettingMissing(ConfigKeys::DATABASE_TYPE);
+    }
+
+    public function testDescribesTheRequirementsOfASetting()
+    {
+        $this->configSettings->method('CanOverwriteFile')->willReturn(true);
+        $this->configSettings->method('GetSettings')->willReturn($this->getDefaultConfigValues());
+
+        $this->presenter->PageLoad();
+
+        $this->assertSame(
+            [
+                ['key' => 'phpmailer.smtp.auth', 'value' => true, 'label' => 'SMTP Authentication'],
+                ['key' => 'phpmailer.mailer', 'value' => 'smtp', 'label' => 'PHPMailer Mailer'],
+                ['key' => 'email.enabled', 'value' => true, 'label' => 'Enable Email'],
+            ],
+            $this->findSetting(ConfigKeys::PHPMAILER_SMTP_USERNAME)->Requires
+        );
+    }
+
+    public function testUsesQualifiedPluginKeysForSettingsAndRequirements(): void
+    {
+        require_once(ROOT_DIR . 'plugins/Authentication/CAS/CASConfigKeys.php');
+        $configKeys = new class () extends CASConfigKeys {
+            public const CAS_PORT = ['requires' => ['CAS.DEBUG.ENABLED' => true]] + parent::CAS_PORT;
+        };
+        // Select the plugin definitions without creating a plugin config file.
+        (new ReflectionProperty(ManageConfigurationPresenter::class, 'configKeyClass'))->setValue(
+            objectOrValue: $this->presenter,
+            value: $configKeys::class,
+        );
+        $addSetting = new ReflectionMethod(ManageConfigurationPresenter::class, 'AddSettingFromMeta');
+        $addSetting->invoke($this->presenter, 'cas.port', 'cas', '443');
+        $addSetting->invoke($this->presenter, 'cas.debug.enabled', 'cas', true);
+
+        $port = $this->findSetting(CASConfigKeys::CAS_PORT);
+        $debug = $this->findSetting(CASConfigKeys::CAS_DEBUG_ENABLED);
+        $this->assertSame('port|cas', $port->Name);
+        $this->assertSame('cas.port', $port->CanonicalLookupKey);
+        $this->assertSame('cas.debug.enabled', $debug->CanonicalLookupKey);
+        $this->assertSame(
+            [['key' => $debug->CanonicalLookupKey, 'value' => true, 'label' => 'Enable CAS Debug']],
+            $port->Requires
+        );
+    }
+
+    public function testShowsTheValueOfAnEnvironmentVariable()
+    {
+        putenv('LB_EMAIL_ENABLED=false');
+        putenv('LB_ADMIN_EMAIL= env@example.com ');
+        putenv('LB_PHPMAILER_SMTP_PORT=025');
+        $this->configSettings->method('CanOverwriteFile')->willReturn(true);
+        $this->configSettings->method('GetSettings')->willReturn($this->getDefaultConfigValues());
+
+        try {
+            $this->presenter->PageLoad();
+        } finally {
+            putenv('LB_EMAIL_ENABLED');
+            putenv('LB_ADMIN_EMAIL');
+            putenv('LB_PHPMAILER_SMTP_PORT');
+        }
+
+        // Converted by type, as Configuration::GetKey() does.
+        $this->assertSame('', $this->findSetting(ConfigKeys::EMAIL_ENABLED)->Value);
+        $this->assertSame('env@example.com', $this->findSetting(ConfigKeys::ADMIN_EMAIL)->Value);
+        $this->assertSame('25', $this->findSetting(ConfigKeys::PHPMAILER_SMTP_PORT)->Value);
+    }
+
+    public function testShowsTheValueFromADotEnvFile()
+    {
+        // Dotenv fills $_ENV, not getenv().
+        $_ENV['LB_EMAIL_ENABLED'] = 'false';
+        $this->configSettings->method('CanOverwriteFile')->willReturn(true);
+        $this->configSettings->method('GetSettings')->willReturn($this->getDefaultConfigValues());
+
+        try {
+            $this->presenter->PageLoad();
+        } finally {
+            unset($_ENV['LB_EMAIL_ENABLED']);
+        }
+
+        $setting = $this->findSetting(ConfigKeys::EMAIL_ENABLED);
+        $this->assertSame('', $setting->Value);
+        $this->assertTrue($setting->hasEnv);
+    }
+
+    public function testAnEmptyEnvironmentVariableDoesNotOverrideTheFile()
+    {
+        putenv('LB_ADMIN_EMAIL=');
+        $configValues = $this->getDefaultConfigValues();
+        $this->configSettings->method('CanOverwriteFile')->willReturn(true);
+        $this->configSettings->method('GetSettings')->willReturn($configValues);
+
+        try {
+            $this->presenter->PageLoad();
+        } finally {
+            putenv('LB_ADMIN_EMAIL');
+        }
+
+        $setting = $this->findSetting(ConfigKeys::ADMIN_EMAIL);
+        $this->assertSame($configValues['admin.email'], $setting->Value);
+        $this->assertFalse($setting->hasEnv);
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>}>
+     */
+    public static function privateSettingProvider(): array
+    {
+        return [
+            'SMTP password' => [ConfigKeys::PHPMAILER_SMTP_PASSWORD],
+            'Google client secret' => [ConfigKeys::AUTHENTICATION_GOOGLE_CLIENT_SECRET],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $configKey
+     */
+    #[DataProvider('privateSettingProvider')]
+    public function testDoesNotShowTheValueOfAnEnvironmentVariableForAPrivateSetting(array $configKey)
+    {
+        $envKey = ConfigKeysMeta::envKeyForConfig(config: $configKey);
+        putenv("{$envKey}=from-env");
+        $this->configSettings->method('CanOverwriteFile')->willReturn(true);
+        $this->configSettings->method('GetSettings')->willReturn($this->getDefaultConfigValues());
+
+        try {
+            $this->presenter->PageLoad();
+        } finally {
+            putenv($envKey);
+        }
+
+        $this->assertNotSame('from-env', $this->findSetting($configKey)->Value);
+    }
+
+    public function testDoesNotShowTheValueOfAnEnvironmentVariableForAProtectedPluginSetting()
+    {
+        require_once(ROOT_DIR . 'plugins/Authentication/Ldap/LdapConfigKeys.php');
+        $envKey = ConfigKeysMeta::envKeyForConfig(config: LdapConfigKeys::BINDPW);
+        putenv("{$envKey}=from-env");
+        // As if the LDAP plugin file was selected; selecting it for real
+        // would create the plugin's config file.
+        (new ReflectionProperty(ManageConfigurationPresenter::class, 'configKeyClass'))->setValue($this->presenter, LdapConfigKeys::class);
+
+        try {
+            (new ReflectionMethod(ManageConfigurationPresenter::class, 'AddSettingFromMeta'))
+                ->invoke($this->presenter, 'ldap.bindpw', 'ldap', 'from-file');
+        } finally {
+            putenv($envKey);
+        }
+
+        $this->assertSame('from-file', $this->page->_SectionSettings['ldap'][0]->Value);
+    }
+
+    /**
+     * @param array<string, mixed> $configKey
+     */
+    private function findSetting(array $configKey): ConfigSetting
+    {
+        $settings = isset($configKey['section']) ? $this->page->_SectionSettings[$configKey['section']] : $this->page->_Settings;
+        $key = isset($configKey['section']) ? str_replace(search: "{$configKey['section']}.", replace: '', subject: $configKey['key']) : $configKey['key'];
+        foreach ($settings as $setting) {
+            if ($setting->Key === $key) {
+                return $setting;
+            }
+        }
+        $this->fail("Missing {$configKey['key']}");
     }
 
     public function testUpdatesConfigFileWithSettings()
@@ -218,31 +390,28 @@ class ManageConfigurationPresenterTest extends TestBase
         return $config[Configuration::SETTINGS] ?? $config;
     }
 
-    private function assertSettingExists($configValues, $configKey, $type = null)
+    /**
+     * Checks the displayed value against the config file and the displayed
+     * metadata against the raw setting definition.
+     *
+     * @param array<string, mixed> $configValues
+     * @param array<string, mixed> $configDefinition
+     */
+    private function assertSettingMatchesConfig(array $configValues, array $configDefinition): void
     {
-        $section = $configKey['section'] ?? null;
-        $type = $type ?: ($configKey['type'] ?? ConfigSettingType::String);
-        $key = $section ? str_replace("$section.", '', $configKey['key']) : $configKey['key'];
+        $setting = $this->findSetting($configDefinition);
+        $section = $configDefinition['section'] ?? null;
+        $expectedValue = $section === null ? $configValues[$setting->Key] : $configValues[$section][$setting->Key];
 
-        if ($section) {
-            $expectedValue = $configValues[$section][$key];
-        } else {
-            $expectedValue = $configValues[$key];
-        }
-
-        $expectedConfig = new ConfigSetting($key, $section, (string)$expectedValue, $type, $configKey['choices'] ?? '', $configKey['label'] ?? '', $configKey['description'] ?? '', $configKey['is_private'] ?? false);
-
-        if ($section) {
-            $this->assertTrue(
-                in_array($expectedConfig, $this->page->_SectionSettings[$section] ?? []),
-                "Missing $key in section $section"
-            );
-        } else {
-            $this->assertTrue(
-                in_array($expectedConfig, $this->page->_Settings),
-                "Missing $key"
-            );
-        }
+        $this->assertSame($section ?? '', $setting->Section);
+        $this->assertSame((string)$expectedValue, $setting->Value);
+        $this->assertSame($configDefinition['type'], $setting->Type);
+        $this->assertSame($configDefinition['choices'] ?? '', $setting->Choices);
+        $this->assertSame($configDefinition['label'] ?? '', $setting->Label);
+        $this->assertSame($configDefinition['description'] ?? '', $setting->Description);
+        $this->assertSame($configDefinition['is_private'] ?? false, $setting->IsPrivate);
+        $this->assertSame($configDefinition['allow_custom'] ?? false, $setting->AllowCustom);
+        $this->assertSame($configDefinition['key'], $setting->CanonicalLookupKey);
     }
 
     private function assertSettingMissing($key, $section = null)
@@ -273,7 +442,7 @@ class FakeManageConfigurationPage extends FakeActionPageBase implements IManageC
     public $_Settings = [];
 
     /**
-     * @var array|ConfigSetting[]
+     * @var array<string, ConfigSetting[]>
      */
     public $_SectionSettings = [];
 

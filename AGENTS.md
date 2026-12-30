@@ -32,6 +32,7 @@ While working on one area, the narrower commands below give faster feedback.
 | Smarty template | Run the feature's render or page tests. See [the availability results template test](tests/Pages/SearchAvailabilityResultsTemplateTest.php) for a render test example. |
 | JavaScript or CSS | `npm run lint:frontend`. For JavaScript behavior, also run `npm run test:js`. |
 | Configuration definitions | Regenerate the artifacts listed under [Configuration Changes](#configuration-changes), then run `composer config-dist:check` and `composer env-example:check`. |
+| Theme color in `Web/css/librebooking.css`, or `Web/favicon.svg` | `composer favicons:generate` to rewrite `Web/img/favicons/`, then `composer favicons:check`. |
 | Database queries or schema | `composer test:integration:db` against a [configured test database](#test-database-setup). The HTTP smoke suite is CI-only because it overwrites `config/config.php`. |
 
 Use `./ci/ci-phplint` for PHP syntax and `git diff --check` for whitespace.
@@ -209,6 +210,8 @@ Test suites available:
 - `all` - All tests except integration (default)
 - `application` - Application layer tests
 - `domain` - Domain layer tests
+- `golden` - Twig template output compared with the Smarty output (see
+  `tests/src/Golden/README.md`)
 - `plugins` - Plugin tests
 - `presenters` - Presenter tests
 - `src` - Tests for PSR-4 code under `src/`
@@ -250,31 +253,6 @@ Individual commands are also available: `npm run lint:js`, `npm run lint:css`,
 Frontend JavaScript unit tests use the built-in `node:test` runner and live in
 `tests/Web/*.cjs`. Run them with `npm run test:js`; they need no npm
 dependencies.
-
-### Documentation
-
-Generate API documentation with PHPDocumentor:
-
-```bash
-# Install phive tools first
-composer install-tools
-
-# Generate docs (output: .phpdoc/build/)
-./tools/phpdoc
-```
-
-Configuration: `phpdoc.dist.xml`
-
-### Building Releases
-
-Build a distributable release package:
-
-```bash
-composer build
-# Uses Phing, output: build/librebooking.zip
-```
-
-Configuration: `build.xml`
 
 ## Coding Standards and Conventions
 
@@ -350,6 +328,8 @@ everything under `src/` must be strictly PSR-4 compliant.
   `LibreBooking\Tests\...` (mapped via `autoload-dev`). The strict CI autoload
   check enforces that test namespaces and class names match their paths. Run
   them alone with `composer phpunit -- --testsuite src`.
+- The golden template tests and their harness also live there, in
+  `tests/src/Golden/`. They check templates and mirror no path under `src/`.
 
 **Migrating a legacy file to `src/`**:
 
@@ -370,8 +350,8 @@ everything under `src/` must be strictly PSR-4 compliant.
    `tests/Web/MicrosoftAuthEntryPointTest.php` for the pattern).
 
 `src/` is already covered by php-cs-fixer, PHPStan (`phpstan.neon` and
-`phpstan_next.neon` list it in `paths`), release packaging, and phplint, so no
-per-PR tooling changes are needed when adding files there.
+`phpstan_next.neon` list it in `paths`) and phplint, so no per-PR tooling
+changes are needed when adding files there.
 
 ### Naming Conventions
 
@@ -386,7 +366,7 @@ per-PR tooling changes are needed when adding files there.
 - Uses MySQL/MariaDB
 - Entity Relationship Diagram: `docs/source/ERD.svg`
 - Schema management via the web installer (`Web/install/`) or manual SQL
-  scripts; Phing only packages releases
+  scripts
 - Migration scripts in `/database_schema/upgrades/`
 
 ## Git Workflow
@@ -453,6 +433,26 @@ Add a new schedules endpoint which allows getting the resources of a schedule.
 Closes: #2222
 ```
 
+### Automated AI Contributions
+
+The project does not accept automated AI contributions: pull requests, issues
+or comments that are generated and submitted by AI tools or agents without
+meaningful human involvement. Such contributions can be closed without
+comment, and accounts that violate this policy may be banned from interacting
+with the repository. See
+[Automated AI Contributions](CONTRIBUTING.md#automated-ai-contributions).
+
+Using AI tools to assist a contribution is welcome. As an agent:
+
+- Do not open a pull request or an issue, or post a comment, unless the person
+  you are working for asked you to
+- Before anything is submitted, make sure that person has read and understood
+  every change, and that the change has been tested and confirmed to work
+- Leave that person able to explain the change and to respond to review
+  feedback themselves; they are responsible for everything submitted
+- The same applies to code reviews: the reviewer remains responsible for the
+  feedback an AI tool helped to write
+
 ### AI Attribution
 
 When an AI coding assistant contributed meaningfully to a commit (writing or
@@ -492,8 +492,17 @@ Assisted-by: Claude:claude-sonnet-4-6
 ### Pull Request Guidelines
 
 1. **Target branch**: PRs should target `main`
-2. **No merge commits**: PRs must not contain merge commits (use rebase)
-3. **Linear history**: Maintainers will use "Rebase and merge" or "Squash and merge"
+2. **PR commit history**. Keep the branch linear with one commit per logical
+   change. Keep regression tests with the behavior they cover and use separate
+   commits for concerns that can be reviewed independently. Before pushing a
+   correction or addressing review feedback, amend the commit that introduced
+   the change. Use an interactive rebase to amend an earlier commit.
+   When reviewing a pull request, inspect the individual commits. If a commit
+   only corrects a change introduced earlier in the same PR, identify both
+   commits and ask the author to fold the correction into the earlier commit.
+3. **Merge method**. Use "Rebase and merge" to preserve distinct commits or
+   "Squash and merge" when the PR represents a single logical change. See
+   [Pull request commit history](CONTRIBUTING.md#pull-request-commit-history).
 4. **PR title**: Follow commit message header format
    - The back-tick rule for literal code text in commit messages also applies
      to the PR title and description
@@ -596,7 +605,7 @@ Templates use Smarty syntax:
 - Variables: `{$variableName}`
 - Conditionals: `{if $condition}...{/if}`
 - Loops: `{foreach $items as $item}...{/foreach}`
-- Functions: `{translate key="some.key"}`
+- Functions: `{translate key="FirstName"}`
 
 Templates are cached in `/tpl_c/` - this directory is auto-generated.
 
@@ -632,14 +641,24 @@ adding new Moment.js usage or ad hoc date parsing.
 
 ### Database Changes
 
-1. Never modify `/database_schema/create-schema.sql` directly
+1. The baseline is frozen at schema version 2.8. Never modify
+   `/database_schema/create-schema.sql` or `/database_schema/create-data.sql`;
+   every change is a new upgrade version
 2. Create upgrade scripts in `/database_schema/upgrades/`
 3. Follow naming convention: one directory per schema version, `X.Y/`,
    containing `schema.sql` and `data.sql`
 4. Apply upgrades to an existing database with the web installer
-   (`Web/install/`). There is no command-line upgrade; never run
-   `phing-tasks/UpgradeDbTask.php` against an installed database, because it
-   replays every upgrade script
+   (`Web/install/`). There is no command-line upgrade
+5. Put statements that change the schema in `schema.sql` only. The installer
+   runs `data.sql` in a transaction, and a statement such as `ALTER TABLE`
+   commits it. Record the version as the last statement of `data.sql`
+6. Write every statement of a new upgrade so that it is safe to run again.
+   After a failure the installer stops, and the whole version is applied
+   again by the next upgrade
+7. Number a new schema version `X.Y` with one digit after the point, and set
+   `SchemaVersion::REQUIRED` in `src/Database/SchemaVersion.php` to it. The
+   version is stored as a `DOUBLE`, so `4.10` would be the same version as
+   `4.1`. Schema versions are independent of the application version
 
 ### Configuration Changes
 
@@ -655,13 +674,19 @@ adding new Moment.js usage or ad hoc date parsing.
 
 ### Localization
 
-- Translation files in `/lang/{language_code}/`
-- Each language has separate files for different sections
-- Use `translate` function in templates
-- Keys use dot notation: `section.subsection.key`
-- Per-language string overrides are supported via
-  `config/lang-overrides.example.php`; prefer that path for deployment-specific
-  wording instead of editing tracked language files.
+- UI strings live in `lang/{language_code}.php` (for example
+  `lang/en_us.php`), one `$strings['Key'] = '...';` line per entry in
+  `_LoadStrings()`
+- Keys are flat PascalCase names, such as `FirstNameRequired`
+- Email templates live in `lang/{language_code}/*.tpl`
+- Use the `translate` function in templates: `{translate key="FirstName"}`
+- Every other language extends `en_us`, most of them through `en_gb`, so a
+  key missing from a translation falls back to English
+- When adding or changing a translation entry or email template, `en_us` is
+  required. Also add it in French (`fr_fr`), German (`de_de`) and Spanish
+  (`es`) as a minimum. Other languages are optional.
+- Deployment-specific wording goes in `config/lang-overrides.php` (copy
+  `config/lang-overrides.example.php`) instead of the tracked language files.
 
 ## Known Issues and Workarounds
 
@@ -764,7 +789,7 @@ chmod 755 tpl_c tpl uploads
 ### Test Database Setup
 
 `tests/Integration/setup-test-database.sh` drops and recreates the test
-database (schema, upgrades, base data and sample data). CI uses the same
+database (schema, base data, upgrades and sample data). CI uses the same
 script. It only accepts database names ending in `_test`.
 
 To run the database tests locally:
@@ -793,7 +818,7 @@ To run the database tests locally:
 
 Optional variables: `LB_TEST_DB_HOST` (default `127.0.0.1`),
 `LB_TEST_DB_NAME` (default `librebooking_test`), `LB_TEST_DB_PORT`
-(default and only supported value `3306`) and `LB_TEST_INSTALL_DB_NAME`
+(default `3306`) and `LB_TEST_INSTALL_DB_NAME`
 (default `librebooking_install_test`; must also end in `_test`).
 
 ### Coverage
@@ -914,12 +939,8 @@ composer phpunit                    # Run tests
 composer test                       # Run tests + lint
 ./ci/ci-phplint                     # PHP syntax check
 
-# Building
-composer build                      # Package release (Phing)
-
 # Documentation
 tox -e docs                         # Build Sphinx docs
-./tools/phpdoc                      # Generate API docs
 
 # Database
 ./database_schema/setup-database.sh # Create a fresh database (erases existing)
@@ -946,5 +967,5 @@ tox -e docs                         # Build Sphinx docs
 ---
 
 **Version**: 1.0
-**Last Updated**: 2026-11-18
+**Last Updated**: 2026-12-12
 **Maintainers**: LibreBooking Community

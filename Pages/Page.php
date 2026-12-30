@@ -11,12 +11,25 @@ require_once(ROOT_DIR . 'lib/Config/namespace.php');
 require_once(ROOT_DIR . 'lib/Application/Admin/ImageUploadDirectory.php');
 
 use Detection\MobileDetect;
+use LibreBooking\Common\Templating\EngineSelector;
+use LibreBooking\Common\Templating\TemplateComparison;
+use LibreBooking\Common\Templating\TemplateEngine;
+use LibreBooking\Common\Templating\TemplateEngineOverride;
+use LibreBooking\Common\Templating\TemplateRenderer;
+use LibreBooking\Common\CssTheme;
+use LibreBooking\Common\ThemedFavicon;
 
 abstract class Page implements IPage
 {
     private static ?string $displayVersion = null;
 
     private const DEFAULT_LOGO = 'img/librebooking.svg';
+
+    private const DEFAULT_FAVICON = 'favicon.svg';
+
+    private const MAINTENANCE_TEMPLATE = 'maintenance.tpl';
+
+    private const JSON_TEMPLATE = 'json_data.tpl';
 
     /**
      * Stylesheet for each css.font choice, relative to Web/. 'none' loads no
@@ -30,6 +43,12 @@ abstract class Page implements IPage
         'atkinson-hyperlegible' => 'assets/fonts/atkinson-hyperlegible/v12/atkinson-hyperlegible.css',
         'none' => '',
     ];
+
+    /**
+     * Renders the page's templates. It wraps $smarty, so both hold the same
+     * template variables and validators.
+     */
+    protected TemplateRenderer $renderer;
 
     /**
      * @var SmartyPage
@@ -54,9 +73,14 @@ abstract class Page implements IPage
 
         $this->path = str_repeat('../', $pageDepth);
         $this->server = ServiceLocator::GetServer();
+        TemplateEngineOverride::persistRequestedEngine();
+        TemplateComparison::persistRequest();
         $resources = Resources::GetInstance();
 
-        $this->smarty = new SmartyPage($resources, $this->path);
+        $smartyRenderer = new SmartyRenderer(resources: $resources, rootPath: $this->path);
+        $this->renderer = $smartyRenderer;
+        // The pages still call SmartyPage directly
+        $this->smarty = $smartyRenderer->smarty();
 
         $userSession = ServiceLocator::GetServer()->GetUserSession();
         $this->smarty->assign('Timezone', $userSession->Timezone);
@@ -130,7 +154,11 @@ abstract class Page implements IPage
         $this->smarty->assign('checkinAdminOnly', Configuration::Instance()->GetKey(ConfigKeys::RESERVATION_CHECKIN_ADMIN_ONLY, new BooleanConverter()));
         $this->smarty->assign('checkoutAdminOnly', Configuration::Instance()->GetKey(ConfigKeys::RESERVATION_CHECKOUT_ADMIN_ONLY, new BooleanConverter()));
 
-        $this->smarty->assign('cssTheme', (Configuration::Instance()->GetKey(ConfigKeys::CSS_THEME) ?? 'default'));
+        $cssTheme = CssTheme::resolve(
+            theme: (string) Configuration::Instance()->GetKey(ConfigKeys::CSS_THEME),
+            defaultTheme: ConfigKeys::CSS_THEME['default'],
+        );
+        $this->smarty->assign(tpl_var: 'cssTheme', value: $cssTheme);
 
         $imageUploadDirectory = new ImageUploadDirectory();
         $uploadUrl = Configuration::Instance()->GetKey(ConfigKeys::UPLOAD_IMAGE_URL);
@@ -167,14 +195,21 @@ abstract class Page implements IPage
             ['dir' => $imageUploadDirectory->GetDirectory(), 'url' => $uploadUrl],
             ['dir' => ROOT_DIR . 'Web', 'url' => ''],
         ];
-        $this->smarty->assign(
-            'FaviconUrl',
-            self::findCustomFile(
-                baseName: 'custom-favicon',
-                extensions: ['png', 'gif', 'jpg', 'ico'],
-                locations: $faviconLocations,
-            ) ?? 'favicon.svg'
+        $faviconUrl = self::findCustomFile(
+            baseName: 'custom-favicon',
+            extensions: ['png', 'gif', 'jpg', 'ico'],
+            locations: $faviconLocations,
         );
+        // Only the shipped favicon follows the theme. Custom favicons are used as uploaded.
+        $faviconIsShipped = $faviconUrl === null;
+        if ($faviconIsShipped) {
+            $faviconUrl = ThemedFavicon::urlFor(
+                theme: $cssTheme,
+                webDir: ROOT_DIR . 'Web',
+            ) ?? self::DEFAULT_FAVICON;
+        }
+        $this->smarty->assign(tpl_var: 'FaviconUrl', value: $faviconUrl);
+        $this->smarty->assign(tpl_var: 'FaviconIsShipped', value: $faviconIsShipped);
 
         $homeUrl = Configuration::Instance()->GetKey(ConfigKeys::HOME_URL);
         if (empty($homeUrl)) {
@@ -634,7 +669,7 @@ abstract class Page implements IPage
         } else {
             $this->Set('error', json_encode(['response' => $objectToSerialize, 'errors' => $error]));
         }
-        $this->smarty->display('json_data.tpl');
+        $this->displayWithSelectedEngine(self::JSON_TEMPLATE);
     }
 
     /**
@@ -648,7 +683,7 @@ abstract class Page implements IPage
 
         $this->Set('data', json_encode($objectToSerialize));
 
-        $this->smarty->display('json_data.tpl');
+        $this->displayWithSelectedEngine(self::JSON_TEMPLATE);
     }
 
     /**
@@ -657,11 +692,150 @@ abstract class Page implements IPage
      */
     protected function Display($templateName)
     {
-        if (!$this->InMaintenanceMode()) {
-            $this->smarty->display($templateName);
-        } else {
-            $this->smarty->display('maintenance.tpl');
+        if ($this->comparesEngines()) {
+            $this->displayWithComparison($templateName);
+            return;
         }
+
+        $this->displayWithSelectedEngine($this->templateToDisplay($templateName));
+    }
+
+    /**
+     * Whether Display() renders with both engines. The maintenance page is
+     * not compared.
+     */
+    private function comparesEngines(): bool
+    {
+        return TemplateComparison::isEnabled() && !$this->InMaintenanceMode();
+    }
+
+    /**
+     * Displays a template with Smarty, whatever engine is selected, and
+     * compares the result with the one of Twig.
+     */
+    private function displayWithComparison(string $templateName): void
+    {
+        // Before the variables are copied, so that both footers have the same name
+        $this->nameTheEngine(
+            engine: TemplateEngine::SMARTY,
+            footerNote: ' (forced by ' . QueryStringKeys::TEMPLATE_COMPARE . '=1)'
+        );
+
+        TemplateComparison::display(
+            templateName: $templateName,
+            displaySmarty: function () use ($templateName): void {
+                $this->smarty->display($templateName);
+            },
+            prepareTwig: function () use ($templateName): ?Closure {
+                $twigName = $this->existingTwigTemplate($templateName);
+                if ($twigName === null) {
+                    return null;
+                }
+                $twig = $this->createTwigRenderer();
+
+                return static function () use ($twig, $twigName): void {
+                    $twig->display(templateName: $twigName);
+                };
+            }
+        );
+    }
+
+    /**
+     * The maintenance page replaces every template in maintenance mode.
+     */
+    private function templateToDisplay(string $templateName): string
+    {
+        return $this->InMaintenanceMode() ? self::MAINTENANCE_TEMPLATE : $templateName;
+    }
+
+    /**
+     * Displays a template, also in maintenance mode, with the engine that is
+     * selected for it: see twigTemplateFor().
+     */
+    private function displayWithSelectedEngine(string $templateName): void
+    {
+        $twigName = $this->twigTemplateFor(templateName: $templateName);
+        if ($twigName === null) {
+            $this->nameTheEngine(TemplateEngine::SMARTY);
+            $this->smarty->display($templateName);
+            return;
+        }
+
+        $this->nameTheEngine(TemplateEngine::TWIG);
+        $this->createTwigRenderer()->display(templateName: $twigName);
+    }
+
+    /**
+     * Names the engine in a response header and, through a template
+     * variable, in the footer. Only in debug mode.
+     */
+    private function nameTheEngine(TemplateEngine $engine, string $footerNote = ''): void
+    {
+        TemplateEngineOverride::sendEngineHeader($engine);
+        $this->smarty->assign(
+            tpl_var: 'TemplateEngineName',
+            value: TemplateEngineOverride::isEnabled() ? $engine->value . $footerNote : ''
+        );
+    }
+
+    /**
+     * The Twig template to display in place of a template, or null when
+     * Smarty displays it: Twig is not the selected engine, or the template
+     * has not been migrated yet.
+     */
+    private function twigTemplateFor(string $templateName): ?string
+    {
+        if (TemplateEngineOverride::selectedEngine() !== TemplateEngine::TWIG) {
+            return null;
+        }
+
+        return $this->existingTwigTemplate($templateName);
+    }
+
+    /**
+     * The Twig template that replaces a template, whatever engine is
+     * selected, or null when the template has not been migrated yet.
+     */
+    private function existingTwigTemplate(string $templateName): ?string
+    {
+        return EngineSelector::existingTwigName(
+            templateName: $templateName,
+            directories: $this->templateDirectories()
+        );
+    }
+
+    /**
+     * A Twig renderer with everything the page has given to Smarty so far:
+     * the template directories, the variables and the validators.
+     */
+    private function createTwigRenderer(): TwigRenderer
+    {
+        // The same directories in the same order, so that Twig renders the
+        // template that was found
+        $twig = new TwigRenderer(
+            resources: Resources::GetInstance(),
+            rootPath: $this->path,
+            templateDirectories: $this->templateDirectories()
+        );
+
+        foreach ($this->smarty->getTemplateVars() as $name => $value) {
+            $twig->assign(name: $name, value: $value);
+        }
+
+        $twig->shareValidators(validators: $this->smarty->Validators);
+
+        return $twig;
+    }
+
+    /**
+     * The directories in which Smarty looks for the templates of the page,
+     * in the order they are searched.
+     *
+     * @return string[]
+     */
+    private function templateDirectories(): array
+    {
+        return (array) $this->smarty->getTemplateDir();
     }
 
     protected function DisplayCsv($templateName, $fileName)
@@ -673,6 +847,11 @@ abstract class Page implements IPage
         header('Content-Type: application/octet-stream');
         header("Content-Disposition: attachment; filename=$fileName;");
         header('Content-Transfer-Encoding: binary');
+        // Display() does this too, but after the output below it may be too
+        // late for a header
+        $usesSmarty = $this->comparesEngines()
+            || $this->twigTemplateFor(templateName: $this->templateToDisplay($templateName)) === null;
+        $this->nameTheEngine($usesSmarty ? TemplateEngine::SMARTY : TemplateEngine::TWIG);
         echo chr(239) . chr(187) . chr(191);
 
         $this->Display($templateName);
@@ -703,7 +882,7 @@ abstract class Page implements IPage
         return !empty($timeout);
     }
 
-    private function InMaintenanceMode()
+    protected function InMaintenanceMode(): bool
     {
         return is_file(ROOT_DIR . 'maint.txt');
     }

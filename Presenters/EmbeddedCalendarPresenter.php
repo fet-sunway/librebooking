@@ -217,8 +217,15 @@ class EmbeddedCalendarPresenter
         if ($displayType == 'month') {
             $timezone = $this->GetTimezone($schedule);
             $now = Date::Now()->ToTimezone($timezone);
-            $nextMonth = $now->AddMonths(1);
-            return Date::Create($nextMonth->Year(), $nextMonth->Month(), 1, 0, 0, 0, $timezone)->AddDays(-1);
+            // The last day of the current month is the day before the first of the next month
+            $firstDayOfCurrentMonth = Date::Create(
+                year: $now->Year(),
+                month: $now->Month(),
+                day: 1,
+                timezone: $timezone
+            );
+
+            return $firstDayOfCurrentMonth->AddMonths(1)->AddDays(-1);
         }
 
         return Date::Now()->ToTimezone($this->GetTimezone($schedule))->GetDate()->AddDays($this->GetDaysToShow());
@@ -256,28 +263,12 @@ class EmbeddedCalendarTitleFormatter
 
     public function Format(ReservationListItem $reservation, Date $boundDate)
     {
-        if (!empty($this->requestedFormat)) {
-            $format = '';
-            $keys = explode(',', $this->requestedFormat);
-            if (in_array('date', $keys)) {
-                $format .= 'date';
-            }
-            if (in_array('title', $keys)) {
-                $format .= 'title';
-            }
-            if (in_array('user', $keys)) {
-                $format .= 'user';
-            }
-            if (in_array('resource', $keys)) {
-                $format .= 'resource';
-            }
-        } else {
-            $format = 'date';
-        }
+        $keys = empty($this->requestedFormat)
+            ? ['date']
+            : explode(separator: ',', string: $this->requestedFormat);
         $allowUser = !Configuration::Instance()->GetKey(ConfigKeys::PRIVACY_HIDE_USER_DETAILS, new BooleanConverter());
         $allowRevervation = !Configuration::Instance()->GetKey(ConfigKeys::PRIVACY_HIDE_RESERVATION_DETAILS, new BooleanConverter());
 
-        $dateText = $this->GetDateText($reservation, $boundDate);
         $title = $this->Escape($reservation->GetTitle());
         $resourceName = $this->Escape($reservation->GetResourceName());
         $userName = $this->Escape($reservation->GetUserName());
@@ -287,12 +278,17 @@ class EmbeddedCalendarTitleFormatter
         if (!$allowRevervation) {
             $title = '';
         }
-        $format = str_replace('date', $dateText, $format);
-        $format = str_replace('title', !empty($title) ? '<br/>' . $title : '', $format);
-        $format = str_replace('user', !empty($userName) ? '<br/>' . $userName : '', $format);
-        $format = str_replace('resource', !empty($resourceName) ? '<br/>' . $resourceName : '', $format);
 
-        return $format;
+        $label = in_array(needle: 'date', haystack: $keys)
+            ? $this->GetDateText(reservation: $reservation, boundDate: $boundDate)
+            : '';
+        foreach (['title' => $title, 'user' => $userName, 'resource' => $resourceName] as $key => $value) {
+            if (in_array(needle: $key, haystack: $keys) && $value !== '') {
+                $label .= '<br/>' . $value;
+            }
+        }
+
+        return $label;
     }
 
     /**

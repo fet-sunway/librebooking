@@ -421,10 +421,17 @@ class no_no extends en_gb
         $strings['TallScheduleDisplay'] = 'Bruk høy kalendervisning';
         $strings['WideScheduleDisplay'] = 'Bruk utvidet kalendervisning';
         $strings['CondensedWeekScheduleDisplay'] = 'Bruk komprimert ukevisning';
-        $strings['ResourceGroupHelp1'] = 'Dra og slipp enhetsgrupper for å omorganisere.';
-        $strings['ResourceGroupHelp2'] = 'Høyreklikk et enhetsgruppenavn for flere valg.';
-        $strings['ResourceGroupHelp3'] = 'Dra og slipp enheter for å legge dem til grupper.';
-        $strings['ResourceGroupWarning'] = 'Om enhetsgrupper brukes, må hver enhet tilordnes minst en gruppe. Enheter som ikke er tilordnet en gruppe kan ikke reserveres.';
+        $strings['ResourceGroupPurpose'] = 'Enhetsgrupper ordner enhetene i et tre, slik at de er lettere å finne: brukere kan filtrere timeplanen og kalenderen etter gruppe og legge til en hel gruppe i en reservasjon på én gang. Grupper endrer ikke hvem som kan se eller reservere en enhet, og enheter som ikke er i noen gruppe, kan fortsatt reserveres: enhetslisten merker dem med «%s».';
+        $strings['ResourceGroupHelp1'] = 'Bruk redigeringsknappen ved siden av et enhetsgruppenavn for flere valg.';
+        $strings['ResourceGroupHelp2'] = 'For å legge til eller fjerne enheter i en gruppe, bruk valget for å legge til enheter i gruppens redigeringsmeny.';
+        $strings['ResourceGroupHelp3'] = 'For å plassere en gruppe i en annen gruppe, bruk flytt-valget i gruppens redigeringsmeny.';
+        $strings['SearchResources'] = 'Søk i enheter';
+        $strings['NotInAnyGroup'] = 'Ikke i noen gruppe';
+        $strings['Selected'] = 'Valgte';
+        $strings['NotSelected'] = 'Ikke valgte';
+        $strings['TopLevelGroup'] = 'Øverste nivå';
+        $strings['ResourceGroupSaveError'] = 'Endringen kunne ikke lagres. Last inn siden på nytt for å se enhetsgruppene slik de er lagret.';
+        $strings['Refresh'] = 'Oppdater';
         $strings['ResourceType'] = 'Enhetstype';
         $strings['AppliesTo'] = 'Tilhører';
         $strings['UniquePerInstance'] = 'Unik pr instans';
@@ -471,7 +478,6 @@ class no_no extends en_gb
         $strings['PopulateExampleData'] = 'Importer eksempeldata. Oppretter adminkonto: admin/passord og brukerkonto: bruker/passord';
         $strings['DataWipeWarning'] = 'Advarsel: Dette vil slette eksisterende data';
         $strings['RunInstallation'] = 'Kjør innstallasjon';
-        $strings['UpgradeNotice'] = 'Du oppgraderer fra versjon <b>%s</b> til versjon <b>%s</b>';
         $strings['RunUpgrade'] = 'Kjør oppgradering';
         $strings['Executing'] = 'Gjennomfører';
         $strings['StatementFailed'] = 'Feilet. Detaljer:';
@@ -481,7 +487,6 @@ class no_no extends en_gb
         $strings['InstallationSuccess'] = 'Installasjonen er gjennomført!';
         $strings['RegisterAdminUser'] = 'Registrer til administratorbruker. Dette er påkrevet om du ikke importerte eksempeldata. Forsikre deg om at $conf[\'settings\'][\'allow.self.registration\'] = \'true\' er i %s filen.';
         $strings['LoginWithSampleAccounts'] = 'Hvis du importerte eksempeldata, kan du nå logge deg inn med admin/password for adminbruker eller user/password for basisbruker.';
-        $strings['InstalledVersion'] = 'Du kjører nå versjon %s av LibreBooking';
         $strings['InstallUpgradeConfig'] = 'Det er anbefalt å oppgradere konfigurasjonsfilen';
         $strings['InstallationFailure'] = 'Det oppsto et problem med innstallasjonen.  Vennligst korriger og prøv igjen.';
         $strings['ConfigureApplication'] = 'Konfigurer LibreBooking';

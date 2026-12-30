@@ -22,6 +22,7 @@ export default [
         Chart: 'readonly',
         bootstrap: 'readonly',
         html2canvas: 'readonly',
+        DataTable: 'readonly',
 
         // Core utilities (phpscheduleit.js)
         startsWith: 'readonly',
@@ -34,9 +35,13 @@ export default [
         initializeAccordions: 'readonly',
         cookies: 'readonly',
         decodeNames: 'readonly',
+        treeToggleIcons: 'readonly',
         getCollapseInstance: 'readonly',
         syncCollapse: 'readonly',
         setDialogVisible: 'readonly',
+
+        // DataTables Responsive helpers (datatable-responsive.js)
+        dataTableRowOf: 'readonly',
 
         // AJAX helpers (ajax-helpers.js)
         ajaxPost: 'readonly',

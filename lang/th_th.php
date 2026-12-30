@@ -475,10 +475,17 @@ class th_th extends en_gb
         $strings['TallScheduleDisplay'] = 'ใช้การแสดงตารางการจองแบบสูง';
         $strings['WideScheduleDisplay'] = 'ใช้การแสดงตารางการจองแบบกว้าง';
         $strings['CondensedWeekScheduleDisplay'] = 'ใช้การแสดงตารางการจองในสัปดาห์แบบย่อ';
-        $strings['ResourceGroupHelp1'] = 'ลากและวางกลุ่มทรัพยากรเพื่อจัดระเบียบใหม่';
-        $strings['ResourceGroupHelp2'] = 'คลิกขวาที่ชื่อกลุ่มทรัพยากรเพื่อดำเนินการเพิ่มเติม';
-        $strings['ResourceGroupHelp3'] = 'ลากและวางทรัพยากรเพื่อเพิ่มลงในกลุ่ม';
-        $strings['ResourceGroupWarning'] = 'ถ้าใช้กลุ่มทรัพยากรแต่ละทรัพยากรต้องถูกกำหนดให้กับกลุ่มอย่างน้อยหนึ่งกลุ่ม ทรัพยากรที่ไม่ได้กำหนดกลุ่มจะไม่สามารถถูกจองได้';
+        $strings['ResourceGroupPurpose'] = 'กลุ่มทรัพยากรจัดทรัพยากรเป็นแผนผังต้นไม้เพื่อให้ค้นหาได้ง่ายขึ้น ผู้ใช้สามารถกรองตารางเวลาและปฏิทินตามกลุ่ม และเพิ่มทั้งกลุ่มลงในการจองได้ในครั้งเดียว กลุ่มไม่ได้เปลี่ยนว่าใครสามารถดูหรือจองทรัพยากรได้ และทรัพยากรที่ไม่อยู่ในกลุ่มใดยังจองได้ตามปกติ โดยรายการทรัพยากรจะทำเครื่องหมายว่า “%s”';
+        $strings['ResourceGroupHelp1'] = 'ใช้ปุ่มแก้ไขข้างชื่อกลุ่มทรัพยากรเพื่อดำเนินการเพิ่มเติม';
+        $strings['ResourceGroupHelp2'] = 'หากต้องการเพิ่มหรือลบทรัพยากรในกลุ่ม ให้ใช้ตัวเลือกเพิ่มทรัพยากรในเมนูแก้ไขของกลุ่ม';
+        $strings['ResourceGroupHelp3'] = 'หากต้องการย้ายกลุ่มไปไว้ในกลุ่มอื่น ให้ใช้ตัวเลือกย้ายในเมนูแก้ไขของกลุ่ม';
+        $strings['SearchResources'] = 'ค้นหาทรัพยากร';
+        $strings['NotInAnyGroup'] = 'ไม่อยู่ในกลุ่มใด';
+        $strings['Selected'] = 'ที่เลือก';
+        $strings['NotSelected'] = 'ที่ไม่ได้เลือก';
+        $strings['TopLevelGroup'] = 'ระดับบนสุด';
+        $strings['ResourceGroupSaveError'] = 'ไม่สามารถบันทึกการเปลี่ยนแปลงได้ โหลดหน้านี้ใหม่เพื่อดูกลุ่มทรัพยากรตามที่บันทึกไว้';
+        $strings['Refresh'] = 'รีเฟรช';
         $strings['ResourceType'] = 'ประเภทของทรัพยากร';
         $strings['AppliesTo'] = 'นำไปใช้กับ';
         $strings['UniquePerInstance'] = 'เป็นเอกลักษร์แต่ละกรณี';
@@ -650,7 +657,6 @@ class th_th extends en_gb
         $strings['PopulateExampleData'] = 'นำเข้าตัวอย่างข้อมูล สร้างบัญชีผู้ดูแลระบบ: admin/password และบัญชีผู้ใช้: user/password';
         $strings['DataWipeWarning'] = 'ระวัง: การดำเนินการนี้จะลบข้อมูลที่มีอยู่เดิม';
         $strings['RunInstallation'] = 'เริ่มการติดตั้ง';
-        $strings['UpgradeNotice'] = 'คุณกำลังจพอัพเกรดจากเวอร์ชั่น<b>%s</b>  ไปยังเวอร์ชั่น <b>%s</b>';
         $strings['RunUpgrade'] = 'เริ่มการอัพเกรด';
         $strings['Executing'] = 'กำลังดำเนินการ';
         $strings['StatementFailed'] = 'ผิดพลาด รายละเอียด:';
@@ -660,7 +666,6 @@ class th_th extends en_gb
         $strings['InstallationSuccess'] = 'การติดตั้งเสร็จสมบูรณ์!';
         $strings['RegisterAdminUser'] = 'การลงทะเบียนผู้ดูแลระบบนี้ จำเป็นอย่างยิ่งหากคุณไม่ได้นำเข้าข้อมูลตัวอย่าง แต่ทั้งนี้ต้องแน่ใจว่า  $conf[\'settings\'][\'allow.self.registration\'] = \'true\' ในไฟล์ %s .';
         $strings['LoginWithSampleAccounts'] = 'หากคุณนำเข้าข้อมูลตัวอย่างคุณสามารถเข้าสู่ระบบด้วย admin / password สำหรับผู้ใช้ admin หรือ user / password สำหรับผู้ใช้ขั้นพื้นฐาน';
-        $strings['InstalledVersion'] = 'คุณกำลังใช้งาน LibreBooking รุ่น %s';
         $strings['InstallUpgradeConfig'] = 'ขอแนะนำให้อัปเกรดไฟล์คอนฟิกของคุณ';
         $strings['InstallationFailure'] = 'เกิดปัญหากับการติดตั้ง โปรดแก้ไขปัญหาเหล่านี้และลองติดตั้งอีกครั้ง';
         $strings['ConfigureApplication'] = 'การตั้งค่า LibreBooking';

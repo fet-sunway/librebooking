@@ -428,10 +428,17 @@ class si_si extends en_gb
         $strings['TallScheduleDisplay'] = 'Uporabi visok prikaz urnika';
         $strings['WideScheduleDisplay'] = 'Uporabi širok prikaz urnika';
         $strings['CondensedWeekScheduleDisplay'] = 'Uporabi prikaz urnika s skrčenimi tedni';
-        $strings['ResourceGroupHelp1'] = 'Za ponovno organizacijo povleci in spusti skupino virov.';
-        $strings['ResourceGroupHelp2'] = 'Desni klik na ime skupine virov prikaže dodatne akcije.';
-        $strings['ResourceGroupHelp3'] = 'Za dodajanje virov v skupine, jih povlecite in spustite.';
-        $strings['ResourceGroupWarning'] = 'Če uporabljate skupine virov, mora biti vsak vir dodeljen najmanj eni skupini. Nedodeljenih virov ni možno rezervirati.';
+        $strings['ResourceGroupPurpose'] = 'Skupine virov uredijo vire v drevo, da jih je laže najti: uporabniki lahko urnik in koledar filtrirajo po skupini ter rezervaciji naenkrat dodajo celotno skupino. Skupine ne spremenijo, kdo lahko vidi ali rezervira vir, vire, ki niso v nobeni skupini, pa je še vedno mogoče rezervirati: seznam virov jih označi z »%s«.';
+        $strings['ResourceGroupHelp1'] = 'Za dodatne akcije uporabite gumb za urejanje ob imenu skupine virov.';
+        $strings['ResourceGroupHelp2'] = 'Če želite skupini dodati vire ali jih odstraniti, uporabite možnost dodajanja virov v meniju za urejanje skupine.';
+        $strings['ResourceGroupHelp3'] = 'Če želite skupino premakniti v drugo skupino, uporabite možnost premikanja v meniju za urejanje skupine.';
+        $strings['SearchResources'] = 'Išči vire';
+        $strings['NotInAnyGroup'] = 'Ni v nobeni skupini';
+        $strings['Selected'] = 'Izbrani';
+        $strings['NotSelected'] = 'Neizbrani';
+        $strings['TopLevelGroup'] = 'Najvišja raven';
+        $strings['ResourceGroupSaveError'] = 'Spremembe ni bilo mogoče shraniti. Znova naložite stran, da vidite skupine virov, kot so shranjene.';
+        $strings['Refresh'] = 'Osveži';
         $strings['ResourceType'] = 'Tip vira';
         $strings['AppliesTo'] = 'Velja za';
         $strings['UniquePerInstance'] = 'Edini na primerek';
@@ -479,7 +486,6 @@ class si_si extends en_gb
         $strings['PopulateExampleData'] = 'Uvozi vzorčne podatke. Ustvari se tudi admin račun: admin/password ter uporabniški račun: user/password';
         $strings['DataWipeWarning'] = 'Opozorilo: ta akcija bo zbrisala vse obstoječe podatke';
         $strings['RunInstallation'] = 'Zaženi namestitev';
-        $strings['UpgradeNotice'] = 'Nadgrajujete program z različice <b>%s</b> na različico <b>%s</b>';
         $strings['RunUpgrade'] = 'Zaženi nadgradnjo';
         $strings['Executing'] = 'Se izvaja';
         $strings['StatementFailed'] = 'Odpoved. Podrobnosti:';
@@ -489,7 +495,6 @@ class si_si extends en_gb
         $strings['InstallationSuccess'] = 'Namestitev je bila uspešno zaključena!';
         $strings['RegisterAdminUser'] = 'Registrirajte vašega administratorskega uporabnika (admin). To se zahteva, če niste uvozili vzorčnih podatkov. Poskrbite, da bo $conf[\'settings\'][\'allow.self.registration\'] = \'true\' v vaši datoteki %s.';
         $strings['LoginWithSampleAccounts'] = 'Če ste uvozili vzorčne podatke, se lahko prijavite kot administrator (admin/password) ali kot navaden uporabnik (user/password).';
-        $strings['InstalledVersion'] = 'Trenutno teče različica %s programa LibreBooking';
         $strings['InstallUpgradeConfig'] = 'Priporočamo, da nadgradite vašo konfiguracijsko datoteko';
         $strings['InstallationFailure'] = 'Pri namestitvi je prišlo do napak.  Prosimo, odpravite jih in ponovno poskusite z namestitvijo.';
         $strings['ConfigureApplication'] = 'Konfiguracija programa LibreBooking';

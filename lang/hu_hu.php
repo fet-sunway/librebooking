@@ -453,10 +453,16 @@ class hu_hu extends en_us
         $strings['TallScheduleDisplay'] = 'Függőleges naptárnézet';
         $strings['WideScheduleDisplay'] = 'Vízszintes naptárnézet';
         $strings['CondensedWeekScheduleDisplay'] = 'Tömör heti naptárnézet';
-        $strings['ResourceGroupHelp1'] = 'Húzással rendezheted át az erőforráscsoportokat.';
-        $strings['ResourceGroupHelp2'] = 'További műveletekhez kattints jobb gombbal egy erőforráscsoportra.';
-        $strings['ResourceGroupHelp3'] = 'Az erőforrásokat húzással adhatod a csoportokhoz.';
-        $strings['ResourceGroupWarning'] = 'Erőforráscsoportok használatakor minden erőforrást legalább egy csoportba be kell sorolni. A csoport nélküli erőforrások nem lesznek foglalhatók.';
+        $strings['ResourceGroupPurpose'] = 'Az erőforráscsoportok fába rendezik az erőforrásokat, hogy könnyebb legyen megtalálni őket: a felhasználók csoport szerint szűrhetik az ütemezést és a naptárat, és egy teljes csoportot egyszerre adhatnak hozzá egy foglaláshoz. A csoportok nem változtatják meg, hogy ki láthat vagy foglalhat le egy erőforrást, és a csoporthoz nem tartozó erőforrások továbbra is lefoglalhatók: az erőforráslista „%s” jelöléssel mutatja őket.';
+        $strings['ResourceGroupHelp1'] = 'További műveletekhez használd az erőforráscsoport neve melletti szerkesztés gombot.';
+        $strings['ResourceGroupHelp2'] = 'Ha erőforrásokat szeretnél hozzáadni egy csoporthoz vagy eltávolítani belőle, használd a csoport szerkesztési menüjének erőforrások hozzáadása lehetőségét.';
+        $strings['ResourceGroupHelp3'] = 'Ha egy csoportot egy másik csoportba szeretnél helyezni, használd a csoport szerkesztési menüjének áthelyezés lehetőségét.';
+        $strings['SearchResources'] = 'Erőforrások keresése';
+        $strings['NotInAnyGroup'] = 'Nincs csoportban';
+        $strings['Selected'] = 'Kiválasztottak';
+        $strings['NotSelected'] = 'Nem kiválasztottak';
+        $strings['TopLevelGroup'] = 'Legfelső szint';
+        $strings['ResourceGroupSaveError'] = 'A módosítást nem sikerült menteni. Töltse újra az oldalt, hogy az erőforráscsoportokat a mentett állapotukban lássa.';
         $strings['ResourceType'] = 'Erőforrástípus';
         $strings['AppliesTo'] = 'Alkalmazható a következőre';
         $strings['UniquePerInstance'] = 'Alkalmanként egyedi érték';
@@ -768,7 +774,6 @@ class hu_hu extends en_us
         $strings['PopulateExampleData'] = 'Mintaadatok importálása. Létrejön az admin/password adminisztrátori és a user/password felhasználói fiók.';
         $strings['DataWipeWarning'] = 'Figyelem: ezzel minden meglévő adat törlődik.';
         $strings['RunInstallation'] = 'Telepítés futtatása';
-        $strings['UpgradeNotice'] = 'Az alábbi verzióról frissít <b>%s</b> az alábbira <b>%s</b>';
         $strings['RunUpgrade'] = 'Frissítés futtatása';
         $strings['Executing'] = 'Végrehajtás';
         $strings['StatementFailed'] = 'Sikertelen. Részletek:';
@@ -778,7 +783,6 @@ class hu_hu extends en_us
         $strings['InstallationSuccess'] = 'A telepítés sikeresen végrehajtva!';
         $strings['RegisterAdminUser'] = 'Hozz létre adminisztrátori fiókot, ha nem importáltál mintaadatokat. A(z) %s fájlban ehhez engedélyezni kell az önálló regisztrációt.';
         $strings['LoginWithSampleAccounts'] = 'Ha importáltad a mintaadatokat, adminisztrátorként az admin/password, általános felhasználóként a user/password adatokkal léphetsz be.';
-        $strings['InstalledVersion'] = 'A LibreBooking telepített verziója: %s';
         $strings['InstallUpgradeConfig'] = 'Ajánlott a konfigurációs fájl frissítése';
         $strings['InstallationFailure'] = 'Hiba történt a telepítés során. Javítsd a jelzett problémákat, majd próbáld újra.';
         $strings['ConfigureApplication'] = 'LibreBooking beállítása';

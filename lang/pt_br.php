@@ -395,6 +395,7 @@ class pt_br extends en_gb
         $strings['Top20UsersTimeBooked'] = 'Top 20 Usuários - Tempo Reservado';
         $strings['Top20UsersReservationCount'] = 'Top 20 Usuários - Contagem de Reservas';
         $strings['ConfigurationUpdated'] = 'O arquivo de configuração foi atualizado';
+        $strings['ConfigSettingRequires'] = 'Usado apenas quando';
         $strings['ConfigurationUiNotEnabled'] = 'Esta página não pode ser acessada. A $conf[\'settings\'][\'pages\'][\'enable.configuration\'] está definida como falsa ou ausente.';
         $strings['ConfigurationFileNotWritable'] = 'O arquivo de configuração não pode ser escrito. Por favor, verifique as permissões desde arquivo e tente novamente.';
         $strings['ConfigurationUpdateHelp'] = 'Consulte a seção de configuração do <a target=_blank href=%s>Arquivo de Ajuda</a> para obter a documentação sobre essas configurações.';
@@ -435,10 +436,16 @@ class pt_br extends en_gb
         $strings['TallScheduleDisplay'] = 'Utilizar a exibição cd agenda vertical';
         $strings['WideScheduleDisplay'] = 'Utilizar a exibição de agenda horizontal';
         $strings['CondensedWeekScheduleDisplay'] = 'Utilizar a exibição de agenda condensada';
-        $strings['ResourceGroupHelp1'] = 'Arraste e solte um grupo de recursos para reorganizá-los.';
-        $strings['ResourceGroupHelp2'] = 'Clique com o botão direito no nome de um grupo de recursos para exibir ações adicionais.';
-        $strings['ResourceGroupHelp3'] = 'Arraste e solte recursos para adicioná-los aos grupos.';
-        $strings['ResourceGroupWarning'] = 'Se estiver usando grupos de recursos, cada recurso deve estar atribuído em pelo menos um grupo. Recursos não atribuídos não poderão ser reservados.';
+        $strings['ResourceGroupPurpose'] = 'Os grupos de recursos organizam os recursos em uma árvore para que sejam mais fáceis de encontrar: os usuários podem filtrar a agenda e o calendário por grupo e adicionar um grupo inteiro a uma reserva de uma só vez. Os grupos não mudam quem pode ver ou reservar um recurso, e os recursos que não estão em nenhum grupo continuam podendo ser reservados: a lista de recursos os marca como “%s”.';
+        $strings['ResourceGroupHelp1'] = 'Use o botão de edição ao lado do nome de um grupo de recursos para exibir ações adicionais.';
+        $strings['ResourceGroupHelp2'] = 'Para adicionar ou remover recursos de um grupo, use a opção de adicionar recursos no menu de edição do grupo.';
+        $strings['ResourceGroupHelp3'] = 'Para colocar um grupo dentro de outro, use a opção de mover no menu de edição do grupo.';
+        $strings['SearchResources'] = 'Pesquisar recursos';
+        $strings['NotInAnyGroup'] = 'Em nenhum grupo';
+        $strings['Selected'] = 'Selecionados';
+        $strings['NotSelected'] = 'Não selecionados';
+        $strings['TopLevelGroup'] = 'Nível superior';
+        $strings['ResourceGroupSaveError'] = 'Não foi possível salvar a alteração. Recarregue a página para ver os grupos de recursos como estão salvos.';
         $strings['ResourceType'] = 'Tipo de recurso';
         $strings['AppliesTo'] = 'Aplica-se a';
         $strings['UniquePerInstance'] = 'Único por instância';
@@ -810,7 +817,6 @@ class pt_br extends en_gb
         $strings['PopulateExampleData'] = 'Importar amostra de dados. Crie uma conta de administrador: admin/password e conta de usuário: user/password';
         $strings['DataWipeWarning'] = 'Alerta: Isso excluirá todos os dados existentes';
         $strings['RunInstallation'] = 'Executar a instalação';
-        $strings['UpgradeNotice'] = 'Você está atualizando a versão <b>%s</b> para a versão <b>%s</b>';
         $strings['RunUpgrade'] = 'Executar atualização';
         $strings['Executing'] = 'Executando';
         $strings['StatementFailed'] = 'Falha. Detalhes:';
@@ -820,7 +826,6 @@ class pt_br extends en_gb
         $strings['InstallationSuccess'] = 'A instalação foi concluída com sucesso!';
         $strings['RegisterAdminUser'] = 'Registre seu usuário administrador. Isto é necessário se você não importou os dados de amostra. Certifique-se de que $conf[\'settings\'][\'allow.self.registration\']= \'true\' no arquivo %s.';
         $strings['LoginWithSampleAccounts'] = 'Se você importar uma amostra de dado, você pode entrar com admin/senha para usuário admin ou user/senha para usuário básico.';
-        $strings['InstalledVersion'] = 'Você está executando a versão %s do LibreBooking';
         $strings['InstallUpgradeConfig'] = 'É recomendável atualizar seu arquivo de configuração';
         $strings['InstallationFailure'] = 'Existem problemas com a instalação. Por favor corrijá-os e tente novamente.';
         $strings['ConfigureApplication'] = 'Configurar o LibreBooking';

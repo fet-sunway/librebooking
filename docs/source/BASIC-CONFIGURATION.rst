@@ -268,20 +268,24 @@ Password Policy
 .. code-block:: php
 
    'password' => [
-       'minimum.letters' => 6,
+       'minimum.length' => 6,
        'minimum.numbers' => 0,
        'upper.and.lower' => false,
+       'minimum.specialchar' => 0,
        'disable.reset' => false,
    ],
 
-**password.minimum.letters**
-  Minimum number of letters required in passwords.
+**password.minimum.length**
+  Minimum number of characters required in passwords.
 
 **password.minimum.numbers**
   Minimum number of numbers required in passwords.
 
 **password.upper.and.lower**
   Require both upper and lower case letters in passwords.
+
+**password.minimum.specialchar**
+  Minimum number of special characters required in passwords.
 
 **password.disable.reset**
   Disable the password reset feature.
@@ -292,7 +296,7 @@ Frontend Settings
 .. code-block:: php
 
    'script.url' => 'https://example.com/librebooking/Web',
-   'css.theme' => 'default',
+   'css.theme' => 'teal',
    'css.font' => 'inter',
    'cache.templates' => true,
    'default.homepage' => 1,
@@ -316,8 +320,17 @@ Frontend Settings
   the final path segment (e.g. ``https://example.com/librebooking/Web``).
 
 **css.theme**
-  Theme to use for the application. Options: default, dimgray, dark_red,
-  dark_green, french_blue, cake_blue, orange.
+  Theme to use for the application. Options: teal (default), dimgray,
+  dark_red, dark_green, french_blue, cake_blue, orange.
+
+  The value ``default`` is still accepted and selects the default theme. A
+  site that sets it follows the default theme if that changes in a later
+  release; set a theme by name to keep its colors.
+
+  The page carries the name of the theme in the ``data-bs-theme`` attribute
+  of ``<body>``. With ``default`` that is the name of the default theme, so
+  custom CSS written for ``[data-bs-theme='default']`` must use
+  ``[data-bs-theme='teal']`` instead.
 
 **css.font**
   Font used for the application interface. Options: inter, montserrat, nunito,

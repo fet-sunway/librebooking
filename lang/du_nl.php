@@ -423,10 +423,16 @@ class du_nl extends en_gb
         $strings['TallScheduleDisplay'] = 'Gebruik lange plannings weergaven';
         $strings['WideScheduleDisplay'] = 'Gebruik brede plannings weergaven';
         $strings['CondensedWeekScheduleDisplay'] = 'Gebruik geconcentreerde week plannings weergaven';
-        $strings['ResourceGroupHelp1'] = 'Slepen naar Bron groepen om te reorganiseren.';
-        $strings['ResourceGroupHelp2'] = 'Klik rechts op een bron groepsnaam voor extra acties.';
-        $strings['ResourceGroupHelp3'] = 'Sleep naar Bron om toe te voegen aan de groepen.';
-        $strings['ResourceGroupWarning'] = 'Als je bron groepen gebruikt zal elke bron toegewezen moeten worden aan minstens een groep. Bronnen die niet zijn toegewezen kunnen niet gereserveerd worden.';
+        $strings['ResourceGroupPurpose'] = 'Brongroepen ordenen de bronnen in een boom, zodat ze makkelijker te vinden zijn: gebruikers kunnen het rooster en de kalender per groep filteren en in één keer een hele groep aan een reservering toevoegen. Groepen veranderen niet wie een bron kan zien of reserveren, en bronnen die in geen enkele groep zitten, kunnen nog steeds gereserveerd worden: de lijst met bronnen markeert ze met “%s”.';
+        $strings['ResourceGroupHelp1'] = 'Gebruik de bewerkknop naast een bron groepsnaam voor extra acties.';
+        $strings['ResourceGroupHelp2'] = 'Gebruik de optie om bronnen toe te voegen in het bewerkmenu van een groep om er bronnen aan toe te voegen of eruit te verwijderen.';
+        $strings['ResourceGroupHelp3'] = 'Gebruik de verplaatsoptie in het bewerkmenu van een groep om de groep in een andere groep te plaatsen.';
+        $strings['SearchResources'] = 'Bronnen zoeken';
+        $strings['NotInAnyGroup'] = 'In geen enkele groep';
+        $strings['Selected'] = 'Geselecteerd';
+        $strings['NotSelected'] = 'Niet geselecteerd';
+        $strings['TopLevelGroup'] = 'Hoogste niveau';
+        $strings['ResourceGroupSaveError'] = 'De wijziging kon niet worden opgeslagen. Laad de pagina opnieuw om de brongroepen te zien zoals ze zijn opgeslagen.';
         $strings['ResourceType'] = 'Bron Type';
         $strings['AppliesTo'] = 'Toepassen op';
         $strings['UniquePerInstance'] = 'Unieke Per Instantie';
@@ -769,7 +775,6 @@ class du_nl extends en_gb
         $strings['PopulateExampleData'] = 'Import voorbeeld data. Maak administrator account: admin/password en gebruiker account: user/password';
         $strings['DataWipeWarning'] = 'Let op: Dit zal alle bestaande data verwijderen';
         $strings['RunInstallation'] = 'Start Installatie';
-        $strings['UpgradeNotice'] = 'Je zal nu upgraden van versie <b>%s</b> naar versie <b>%s</b>';
         $strings['RunUpgrade'] = 'Start Upgrade';
         $strings['Executing'] = 'Uitvoeren';
         $strings['StatementFailed'] = 'Mislukt. Details:';
@@ -779,7 +784,6 @@ class du_nl extends en_gb
         $strings['InstallationSuccess'] = 'Installatie succesvol afgerond!';
         $strings['RegisterAdminUser'] = 'Registreer je administrator account. Dit is noodzakelijk als je de voorbeeld data niet geimporteerd hebt. Zorg ervoor dat $conf[\'settings\'][\'allow.self.registration\'] = \'true\' in je %s bestand.';
         $strings['LoginWithSampleAccounts'] = 'Als je de voorbeeld data geimporteerd hebt, kan je inloggen met admin/password voor de administrator account of user/password voor de standaard gebruiker.';
-        $strings['InstalledVersion'] = 'Je zit nu op versie %s van LibreBooking';
         $strings['InstallUpgradeConfig'] = 'Het is aanbevolen om je config bestand to upgraden';
         $strings['InstallationFailure'] = 'Er waren problemen met de installatie. Graag deze corrigeren en probeer de installatie opnieuw.';
         $strings['ConfigureApplication'] = 'Configureer LibreBooking';

@@ -426,10 +426,17 @@ class vn_vn extends en_gb
         $strings['TallScheduleDisplay'] = 'Use the tall schedule display';
         $strings['WideScheduleDisplay'] = 'Use the wide schedule display';
         $strings['CondensedWeekScheduleDisplay'] = 'Use condensed week schedule display';
-        $strings['ResourceGroupHelp1'] = 'Drag and drop resource groups to reorganize.';
-        $strings['ResourceGroupHelp2'] = 'Right click a resource group name for additional actions.';
-        $strings['ResourceGroupHelp3'] = 'Drag and drop resources to add them to groups.';
-        $strings['ResourceGroupWarning'] = 'If using resource groups, each resource must be assigned to at least one group. Unassigned resources will not be able to be reserved.';
+        $strings['ResourceGroupPurpose'] = 'Nhóm phòng họp sắp xếp các phòng họp thành dạng cây để dễ tìm hơn: người dùng có thể lọc lịch và lịch biểu theo nhóm, và thêm cả một nhóm vào một lượt đặt chỗ cùng lúc. Nhóm không thay đổi việc ai có thể xem hoặc đặt một phòng họp, và các phòng họp không thuộc nhóm nào vẫn có thể được đặt: danh sách phòng họp đánh dấu chúng là “%s”.';
+        $strings['ResourceGroupHelp1'] = 'Dùng nút chỉnh sửa bên cạnh tên nhóm phòng họp để thực hiện thêm các thao tác khác.';
+        $strings['ResourceGroupHelp2'] = 'Để thêm phòng họp vào nhóm hoặc xóa khỏi nhóm, hãy dùng tùy chọn thêm phòng họp trong menu chỉnh sửa của nhóm.';
+        $strings['ResourceGroupHelp3'] = 'Để đặt một nhóm vào trong nhóm khác, hãy dùng tùy chọn di chuyển trong menu chỉnh sửa của nhóm.';
+        $strings['SearchResources'] = 'Tìm phòng họp';
+        $strings['NotInAnyGroup'] = 'Không thuộc nhóm nào';
+        $strings['Selected'] = 'Đã chọn';
+        $strings['NotSelected'] = 'Chưa chọn';
+        $strings['TopLevelGroup'] = 'Cấp cao nhất';
+        $strings['ResourceGroupSaveError'] = 'Không thể lưu thay đổi. Hãy tải lại trang để xem các nhóm phòng họp như đã được lưu.';
+        $strings['Refresh'] = 'Làm mới';
         $strings['ResourceType'] = 'Resource Type';
         $strings['AppliesTo'] = 'Applies To';
         $strings['UniquePerInstance'] = 'Unique Per Instance';
@@ -572,7 +579,6 @@ class vn_vn extends en_gb
         $strings['PopulateExampleData'] = 'Import sample data. Creates admin account: admin/password and user account: user/password';
         $strings['DataWipeWarning'] = 'Warning: This will delete any existing data';
         $strings['RunInstallation'] = 'Run Installation';
-        $strings['UpgradeNotice'] = 'You are upgrading from version <b>%s</b> to version <b>%s</b>';
         $strings['RunUpgrade'] = 'Run Upgrade';
         $strings['Executing'] = 'Executing';
         $strings['StatementFailed'] = 'Failed. Details:';
@@ -582,7 +588,6 @@ class vn_vn extends en_gb
         $strings['InstallationSuccess'] = 'Installation completed successfully!';
         $strings['RegisterAdminUser'] = 'Register your admin user. This is required if you did not import the sample data. Ensure that $conf[\'settings\'][\'allow.self.registration\'] = \'true\' in your %s file.';
         $strings['LoginWithSampleAccounts'] = 'If you imported the sample data, you can log in with admin/password for admin user or user/password for basic user.';
-        $strings['InstalledVersion'] = 'You are now running version %s of LibreBooking';
         $strings['InstallUpgradeConfig'] = 'It is recommended to upgrade your config file';
         $strings['InstallationFailure'] = 'There were problems with the installation.  Please correct them and retry the installation.';
         $strings['ConfigureApplication'] = 'Configure LibreBooking';

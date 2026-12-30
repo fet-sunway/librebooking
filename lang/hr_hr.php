@@ -420,10 +420,17 @@ class hr_hr extends en_gb
         $strings['TallScheduleDisplay'] = 'Koristi poviseni prikaz rasporeda';
         $strings['WideScheduleDisplay'] = 'Koristi prosireni prikaz rasporeda';
         $strings['CondensedWeekScheduleDisplay'] = 'Koristi stisnuti prikaz rasporeda';
-        $strings['ResourceGroupHelp1'] = 'Povuci i pusti resurse za reorganizaciju.';
-        $strings['ResourceGroupHelp2'] = 'Desni klik na ime grupe resursa za dodatne opcije.';
-        $strings['ResourceGroupHelp3'] = 'Povuci i pusti resurse za dodavanje u grupu.';
-        $strings['ResourceGroupWarning'] = 'Ako koristite grupe resursa, svaki resurs mora biti dodan u najmanje jednu grupu. Nedodjeljeni resursi ne mogu se rezervirati.';
+        $strings['ResourceGroupPurpose'] = 'Grupe resursa slažu resurse u stablo kako bi ih se lakše pronašlo: korisnici mogu filtrirati raspored i kalendar po grupi te odjednom dodati cijelu grupu rezervaciji. Grupe ne mijenjaju tko može vidjeti ili rezervirati resurs, a resursi koji nisu ni u jednoj grupi i dalje se mogu rezervirati: popis resursa označava ih s „%s”.';
+        $strings['ResourceGroupHelp1'] = 'Za dodatne opcije koristite gumb za uređivanje pored imena grupe resursa.';
+        $strings['ResourceGroupHelp2'] = 'Za dodavanje resursa u grupu ili njihovo uklanjanje koristite opciju dodavanja resursa u izborniku za uređivanje grupe.';
+        $strings['ResourceGroupHelp3'] = 'Za premještanje grupe u drugu grupu koristite opciju premještanja u izborniku za uređivanje grupe.';
+        $strings['SearchResources'] = 'Traži resurse';
+        $strings['NotInAnyGroup'] = 'Nije ni u jednoj grupi';
+        $strings['Selected'] = 'Odabrani';
+        $strings['NotSelected'] = 'Neodabrani';
+        $strings['TopLevelGroup'] = 'Najviša razina';
+        $strings['ResourceGroupSaveError'] = 'Promjenu nije bilo moguće spremiti. Ponovno učitajte stranicu kako biste vidjeli grupe resursa onako kako su spremljene.';
+        $strings['Refresh'] = 'Osvježi';
         $strings['ResourceType'] = 'Tip resursa';
         $strings['AppliesTo'] = 'Odnosi se na';
         $strings['UniquePerInstance'] = 'Unique Per Instance';
@@ -461,7 +468,6 @@ class hr_hr extends en_gb
         $strings['PopulateExampleData'] = 'Uvozi test podatke. Kreira administratorski racun admin/password i korisnicki user/password';
         $strings['DataWipeWarning'] = 'Paďż˝nja: Ovo ce obrisati sve postojece podatke!';
         $strings['RunInstallation'] = 'Pokreni instalaciju';
-        $strings['UpgradeNotice'] = 'Aďż˝urirate verziju <b>%s</b> na verziju <b>%s</b>';
         $strings['RunUpgrade'] = 'Pokreni nadogradnju';
         $strings['Executing'] = 'Izvrďż˝avam';
         $strings['StatementFailed'] = 'Greďż˝ka! Detalji:';
@@ -471,7 +477,6 @@ class hr_hr extends en_gb
         $strings['InstallationSuccess'] = 'Instalacija uspjeďż˝no zavrďż˝ena!';
         $strings['RegisterAdminUser'] = 'Register your admin user. This is required if you did not import the sample data. Ensure that $conf[\'settings\'][\'allow.self.registration\'] = \'true\' in your %s file.';
         $strings['LoginWithSampleAccounts'] = 'If you imported the sample data, you can log in with admin/password for admin user or user/password for basic user.';
-        $strings['InstalledVersion'] = 'Radite u %s verziji LibreBooking';
         $strings['InstallUpgradeConfig'] = 'Preporucujemo da nadogradite vaďż˝u konfiguracijsku datoteku.';
         $strings['InstallationFailure'] = 'There were problems with the installation.  Please correct them and retry the installation.';
         $strings['ConfigureApplication'] = 'Konfiguriraj LibreBooking';

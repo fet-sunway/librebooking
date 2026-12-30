@@ -46,7 +46,8 @@ class ManageResourceGroupsPresenter extends ActionPresenter
 
     public function PageLoad()
     {
-        $this->page->BindResourceGroups($this->resourceRepository->GetResourceGroups());
+        // The resource list includes hidden resources, so the tree must show their groups too.
+        $this->page->BindResourceGroups($this->resourceRepository->GetResourceGroups(includeHidden: true));
         $this->page->BindResources($this->resourceRepository->GetResourceList());
     }
 
@@ -122,6 +123,15 @@ class ManageResourceGroupsPresenter extends ActionPresenter
         Log::Debug('Deleting resource group. NodeId=%s', $nodeId);
 
         $this->resourceRepository->DeleteResourceGroup($nodeId);
+    }
+
+    /**
+     * The page updates the tree before the server stores each change, so it
+     * must know when a change was not stored to tell the user.
+     */
+    protected function OnActionFailed(string $action, Exception $exception): void
+    {
+        $this->page->SetActionFailed();
     }
 
     /**

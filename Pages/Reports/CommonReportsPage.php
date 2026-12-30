@@ -3,7 +3,6 @@
 require_once(ROOT_DIR . 'Pages/SecurePage.php');
 require_once(ROOT_DIR . 'Pages/Reports/IDisplayableReportPage.php');
 require_once(ROOT_DIR . 'Presenters/Reports/CommonReportsPresenter.php');
-require_once(ROOT_DIR . 'Presenters/Reports/ReportCsvColumnView.php');
 
 interface ICommonReportsPage extends IDisplayableReportPage, IActionPage
 {
@@ -21,11 +20,6 @@ interface ICommonReportsPage extends IDisplayableReportPage, IActionPage
      * @return string
      */
     public function GetEmailAddress();
-
-    /**
-     * @return string
-     */
-    public function GetSelectedColumns();
 }
 
 class CommonReportsPage extends ActionPage implements ICommonReportsPage
@@ -40,10 +34,9 @@ class CommonReportsPage extends ActionPage implements ICommonReportsPage
         parent::__construct('CommonReports', 1);
 
         $this->presenter = new CommonReportsPresenter(
-            $this,
-            ServiceLocator::GetServer()->GetUserSession(),
-            new ReportingService(new ReportingRepository()),
-            new UserRepository()
+            page: $this,
+            user: ServiceLocator::GetServer()->GetUserSession(),
+            service: new ReportingService(new ReportingRepository())
         );
     }
 
@@ -73,18 +66,11 @@ class CommonReportsPage extends ActionPage implements ICommonReportsPage
         $this->Display('Reports/common-reports.tpl');
     }
 
-    public function BindReport(IReport $report, IReportDefinition $definition, $selectedColumns)
+    public function BindReport(IReport $report, IReportDefinition $definition)
     {
         $this->Set('HideSave', true);
         $this->Set('Definition', $definition);
         $this->Set('Report', $report);
-        $this->Set('SelectedColumns', $selectedColumns);
-    }
-
-    public function ShowCsv()
-    {
-        $this->Set('ReportCsvColumnView', new ReportCsvColumnView($this->GetVar('SelectedColumns')));
-        $this->DisplayCsv('Reports/custom-csv.tpl', 'report.csv');
     }
 
     public function DisplayError()
@@ -95,12 +81,6 @@ class CommonReportsPage extends ActionPage implements ICommonReportsPage
     public function ShowResults()
     {
         $this->Display('Reports/results-custom.tpl');
-    }
-
-    public function PrintReport()
-    {
-        $this->Set('ReportCsvColumnView', new ReportCsvColumnView($this->GetVar('SelectedColumns')));
-        $this->Display('Reports/print-custom-report.tpl');
     }
 
     /**
@@ -125,10 +105,5 @@ class CommonReportsPage extends ActionPage implements ICommonReportsPage
     public function GetEmailAddress()
     {
         return $this->GetForm(FormKeys::EMAIL);
-    }
-
-    public function GetSelectedColumns()
-    {
-        return $this->GetForm(FormKeys::SELECTED_COLUMNS);
     }
 }

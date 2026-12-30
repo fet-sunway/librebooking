@@ -44,13 +44,20 @@ function Calendar(opts) {
     }
   }
 
+  // The language files have the formats of FullCalendar 3, such as h:mmt, where
+  // t is a or p. The other formats are those of PHP.
   function getTimeFormatOptions(format) {
     switch (format) {
       case 'H:i':
+      case 'HH:mm':
         return { hour: '2-digit', minute: '2-digit', hour12: false };
       case 'G:i':
       case 'G.i':
+      case 'H:mm':
+      case 'H:mmt':
         return { hour: 'numeric', minute: '2-digit', hour12: false };
+      case 'h:mmt':
+        return { hour: 'numeric', minute: '2-digit', hour12: true, meridiem: 'narrow' };
       case 'h:i':
         return { hour: '2-digit', minute: '2-digit', hour12: true, meridiem: false };
       case 'h:i A':
@@ -242,6 +249,11 @@ function Calendar(opts) {
       rebindSubscriptionData(rid, sid, gid);
     });
 
+    function reloadSubscription() {
+      var filter = _options.eventsData;
+      rebindSubscriptionData(filter.rid, filter.sid, filter.gid);
+    }
+
     $('#subscriptionContainer').on('click', '#turnOffSubscription', function (e) {
       e.preventDefault();
       PerformAsyncAction(
@@ -250,9 +262,7 @@ function Calendar(opts) {
           return opts.subscriptionDisableUrl;
         },
         null,
-        function () {
-          return rebindSubscriptionData('', '', '');
-        }
+        reloadSubscription
       );
     });
 
@@ -264,9 +274,7 @@ function Calendar(opts) {
           return opts.subscriptionEnableUrl;
         },
         null,
-        function () {
-          return rebindSubscriptionData('', '', '');
-        }
+        reloadSubscription
       );
     });
 
@@ -374,9 +382,12 @@ function Calendar(opts) {
     }
 
     var groupDiv = $('#resourceGroups');
+    var toggleIcons = treeToggleIcons();
     groupDiv.tree({
       data: decodeNames(resourceGroups),
       saveState: 'resourceCalendar',
+      openedIcon: toggleIcons.openedIcon,
+      closedIcon: toggleIcons.closedIcon,
 
       onCreateLi: function (node, $li) {
         if (node.type == 'resource') {

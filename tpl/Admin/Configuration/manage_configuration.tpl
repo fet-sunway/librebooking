@@ -35,11 +35,12 @@
                 {assign value='col-sm-6' var=rowCss}
                 {assign var="name" value=$setting->Name}
                 {assign var="disabled" value=$setting->hasEnv ? 'disabled' : ''}
-                <div class="{$rowCss}">
+                <div class="{$rowCss}" data-config-key="{$setting->CanonicalLookupKey|escape}"
+                    {if !empty($setting->Requires)}data-requires="{$setting->Requires|json_encode|escape}"{/if}>
                     <div class="form-group">
                         <label for="{$name}" class="fw-bold" data-bs-toggle="tooltip"
                             title="{$setting->Description}">{$setting->Label} <span
-                                class="fw-normal">({$setting->Key})</span></label>
+                                class="fw-normal">({$setting->CanonicalLookupKey|escape})</span></label>
                         {if $setting->Key == $DefaultTimezoneKey}
                             <select id="{$name}" name="{$name}" {$disabled} class="form-select form-select-sm">
                                 {html_options values=$TimezoneValues output=$TimezoneOutput selected=$setting->Value}
@@ -89,6 +90,15 @@
                                         {$disabled} {if !$setting->Value} checked="checked" {/if} />
                                     <label class="form-check-label" for="radio{$name}f">{translate key="False"}</label>
                                 </div>
+                            </div>
+                        {/if}
+                        {if !empty($setting->Requires)}
+                            <div class="form-text config-requires-hint" hidden>
+                                {translate key=ConfigSettingRequires}
+                                {foreach from=$setting->Requires item=requirement name=requirements}
+                                    <span class="fw-bold">{$requirement.label|escape}</span>:
+                                    {if $requirement.value === true}{translate key="True"}{elseif $requirement.value === false}{translate key="False"}{else}{$requirement.value|escape}{/if}{if !$smarty.foreach.requirements.last},{/if}
+                                {/foreach}
                             </div>
                         {/if}
                     </div>

@@ -21,20 +21,14 @@ class SavedReportsPresenterTest extends TestBase
      */
     public $service;
 
-    /**
-     * @var FakeUserRepository
-     */
-    public $userRepository;
-
     public function setUp(): void
     {
         parent::setup();
 
         $this->page = new FakeSavedReportsPage();
         $this->service = $this->createMock('IReportingService');
-        $this->userRepository = new FakeUserRepository();
 
-        $this->presenter = new SavedReportsPresenter($this->page, $this->fakeUser, $this->service, $this->userRepository);
+        $this->presenter = new SavedReportsPresenter(page: $this->page, user: $this->fakeUser, service: $this->service);
     }
 
     public function testGetsAllSavedReportsForTheUser()
@@ -62,17 +56,11 @@ class SavedReportsPresenterTest extends TestBase
                       ->with($this->equalTo($reportId), $this->equalTo($this->fakeUser->UserId))
                       ->willReturn($report);
 
-        $user = new FakeUser();
-        $savedReportColumns = 'savedreport';
-        $user->ChangePreference(UserPreferences::REPORT_COLUMNS, $savedReportColumns);
-        $this->userRepository->_User = $user;
-
         $this->presenter->GenerateReport();
 
         $this->assertEquals($report, $this->page->_BoundReport);
         $this->assertEquals(new ReportDefinition($report, $this->fakeUser->Timezone), $this->page->_BoundDefinition);
         $this->assertTrue($this->page->_ResultsDisplayed);
-        $this->assertEquals($savedReportColumns, $this->page->_SelectedColumns);
     }
 
     public function testWhenReportIsNotFound()
@@ -105,7 +93,7 @@ class SavedReportsPresenterTest extends TestBase
 
         $this->service->expects($this->once())
                       ->method('SendReport')
-                      ->with($this->equalTo($report), $this->equalTo($definition), $this->equalTo($emailAddress), $this->equalTo($this->fakeUser), $this->anything());
+                      ->with($this->equalTo($report), $this->equalTo($definition), $this->equalTo($emailAddress), $this->equalTo($this->fakeUser));
 
         $this->presenter->EmailReport();
     }
@@ -153,18 +141,16 @@ class FakeSavedReportsPage extends SavedReportsPage
      * @var string
      */
     public $_EmailAddress;
-    public $_SelectedColumns;
 
     public function BindReportList($reportList)
     {
         $this->_BoundReportList = $reportList;
     }
 
-    public function BindReport(IReport $report, IReportDefinition $definition, $selectedColumns)
+    public function BindReport(IReport $report, IReportDefinition $definition)
     {
         $this->_BoundReport = $report;
         $this->_BoundDefinition = $definition;
-        $this->_SelectedColumns = $selectedColumns;
     }
 
     public function DisplayError()
